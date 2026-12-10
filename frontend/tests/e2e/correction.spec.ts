@@ -28,7 +28,10 @@ test.afterAll(async () => {
 test('a visit with one sold, not paid yet', async () => {
   await openOutletWithShelfStock(sales, { fromEnd: true })
   const fewer = sales.locator('button[aria-label^="Kurangi Sisa"]:enabled').first()
-  product = ((await fewer.getAttribute('aria-label')) ?? '').replace('Kurangi Sisa ', '')
+  // The visit names a shelf row by product and batch ED ("… ED 04/2027"); the correction form by product only
+  product = ((await fewer.getAttribute('aria-label')) ?? '')
+    .replace('Kurangi Sisa ', '')
+    .replace(/ ED \d{2}\/\d{4}$/, '')
   await fewer.click()
   await sales.getByRole('button', { name: 'Lanjut' }).click()
 

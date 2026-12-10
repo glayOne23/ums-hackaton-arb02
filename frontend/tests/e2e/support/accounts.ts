@@ -55,6 +55,8 @@ export async function openOutletWithShelfStock(page: Page, { fromEnd = false } =
   const outletTab = page.getByRole('link', { name: 'Outlet', exact: true })
   if (await outletTab.count()) await outletTab.click()
   else await page.goto('/field')
+  // The screen opens on "Tugas hari ini"; look through every outlet of this sales
+  await page.getByRole('button', { name: /^Outlet saya/ }).click()
 
   const links = page.locator('a[href^="/field/visit/"]')
   await expect(links.first()).toBeVisible()
@@ -67,6 +69,7 @@ export async function openOutletWithShelfStock(page: Page, { fromEnd = false } =
     ).toBeVisible()
     if (await page.locator('button[aria-label^="Kurangi Sisa"]:enabled').count()) return
     await page.getByRole('link', { name: 'Kembali ke daftar outlet' }).click()
+    await page.getByRole('button', { name: /^Outlet saya/ }).click()
     await expect(links.first()).toBeVisible()
   }
   throw new Error(

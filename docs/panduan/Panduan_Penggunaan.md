@@ -220,7 +220,7 @@ Lihat [Panduan Migrasi Data](Panduan_Migrasi_Data.md). Templat outlet punya kolo
 
 ## 4. Admin Gudang
 
-Menu **Gudang** punya tab **Stok**, **Permintaan sales**, **Barang masuk**, **Retur**, dan **Opname**.
+Menu **Gudang** punya tab **Stok**, **Permintaan sales**, **Barang masuk**, **Retur**, **Opname**, dan **Keluar-masuk**.
 
 ### Barang masuk
 
@@ -291,8 +291,10 @@ Prinsipnya: setiap kesalahan bisa diperbaiki sendiri, dan jejaknya tidak pernah 
 | "Tersimpan di HP" tidak kunjung terkirim | Cari sinyal, lalu buka **Hari ini**. Bila ada yang **Gagal kirim**, tekan **Kirim ulang** |
 | Muncul "Versi baru SIGAP tersedia" | Tekan **Muat ulang** |
 | Outlet baru tidak muncul di HP | Buka SIGAP selagi ada sinyal agar daftar terbaru dimuat |
-| "Izin lokasi ditolak" saat menekan Pakai lokasi saya | Izinkan lokasi untuk situs SIGAP di pengaturan browser (ikon gembok di samping alamat), lalu coba lagi. Bisa juga ketuk peta untuk meletakkan pin |
+| "Izin lokasi ditolak" saat menekan Pakai lokasi saya atau Posisi saya | Izinkan lokasi untuk situs SIGAP di pengaturan browser (ikon gembok di samping alamat), lalu coba lagi. Bisa juga ketuk peta untuk meletakkan pin |
 | Peta abu-abu tanpa gambar | Peta dasar butuh sinyal. GPS dan isian koordinat tetap bisa dipakai |
+| Tombol Petunjuk arah tidak ada di kartu outlet | Outlet itu belum punya titik lokasi. Minta Admin Kantor menetapkannya |
+| Riwayat tidak tampil | Riwayat butuh sinyal. Cari sinyal, lalu tekan **Coba lagi** |
 | Lupa kata sandi | Minta Admin Kantor menggantinya (**Pengguna → Kata sandi**) |
 | "Terlalu banyak percobaan" saat masuk | Tunggu satu menit, lalu coba lagi |
 | Butuh bantuan lain | **Bantuan → WhatsApp admin** |

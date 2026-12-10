@@ -240,12 +240,13 @@ Sisa di rak   [ − ]   12   [ + ]   dari 14
 
 ### 7.3 Kartu dan daftar
 
-- Kartu outlet (M1): nama `text-lg` semibold di baris 1; wilayah dan status di baris 2–3; seluruh kartu bisa diketuk (bukan hanya tombol kecil di dalamnya).
+- Kartu outlet (M1): nama `text-lg` semibold di baris 1; wilayah dan status di baris 2–3; seluruh kartu bisa diketuk (bukan hanya tombol kecil di dalamnya). Alasan tugas hari ini tampil sebagai chip: **Jadwal kunjungan** (`info`), **Tagih Rp …** (`danger`; tanpa jatuh tempo dekat: **Belum bayar**, `warning`), **… produk dekat kedaluwarsa** (`danger`). Tombol ikon 48 px di kanan kartu, bertumpuk: **Petunjuk arah** (panah, `info`, hanya bila ada titik lokasi) lalu **WhatsApp** (`leaf`).
 - **Garis aksen kiri** 4 px menunjukkan tanda paling mendesak di kartu: merah (`danger`) dekat kedaluwarsa → hijau (`success`) selesai hari ini → kuning (`warning`) belum bayar atau lama tidak dikunjungi. Garis ini pelengkap; chip status (warna + ikon + teks) tetap wajib.
 - **Setiap kartu atau baris yang bisa diketuk diakhiri penanda buka** (`components/common/OpenHint`): panah `›` hijau, ditambah label pendek di laptop ("Lihat nota", "Buka"). Kartu yang membuka-tutup memakai panah bawah di lingkaran `leaf-50`. Tautan teks lepas diganti tombol (`secondary`).
 - Lingkaran inisial outlet (`tile-brand`) hanya hiasan untuk memudahkan memindai; **disembunyikan pada ukuran huruf Besar dan Sangat besar** agar nama dan status mendapat ruang.
 - **Kartu berjudul** (`components/common/SectionCard`): judul berada **di dalam** kartu sebagai baris kepala berlatar `slate-50` dengan garis pemisah, bukan menumpang di garis tepi kartu. Kelompok kolom isian (Pengaturan, izin peran) memakai `FieldsetCard` agar tetap `fieldset` + `legend` bagi pembaca layar; panel biasa memakai `SectionCard`. Angka ringkas di judul (mis. "2/4" izin dicentang) memakai chip `highlight`.
 - Urutan informasi: **nama → status yang perlu ditindak → keterangan**.
+- **Peta** (Leaflet, `components/common/map/`): titik outlet berupa bulatan berwarna dengan tepi putih, artinya selalu dijelaskan di legenda berteks di atas peta (warna tidak berdiri sendiri). Peta kantor: warna per cara jual, abu-abu = nonaktif. Peta sales: merah = tugas hari ini, hijau = sudah dikunjungi, biru = lainnya. Keterangan sumber peta dasar tidak boleh disembunyikan. Peta dimuat hanya saat dibuka.
 - Maksimal 3 baris informasi per kartu di HP. Sisanya di halaman detail.
 
 ### 7.4 Tabel admin (`DataTable`)

@@ -214,7 +214,11 @@ export function useStockRequestAction() {
         body: 'body' in input ? input.body : undefined,
       }).then((r) => r.data),
     networkMode: 'always',
-    onSuccess: invalidate,
+    // Not awaited: the refetch takes the card off the list, and the card's own
+    // onSuccess (the "keluar ke …" toast) only runs while it is still mounted
+    onSuccess: () => {
+      void invalidate()
+    },
   })
 }
 
@@ -317,7 +321,11 @@ export function useReopenAdjustment() {
         (r) => r.data,
       ),
     networkMode: 'always',
-    onSuccess: invalidate,
+    // Not awaited: the refetch hides the "Buka ulang" button, and its onSuccess
+    // (toast, form filled again) only runs while it is still mounted
+    onSuccess: () => {
+      void invalidate()
+    },
   })
 }
 

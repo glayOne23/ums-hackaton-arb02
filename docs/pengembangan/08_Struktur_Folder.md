@@ -103,7 +103,7 @@ frontend/
 │   ├── app/                    main.tsx, providers (QueryClient, Router, Toaster), pendaftaran service worker
 │   ├── routes/                 TanStack Router (file-based)
 │   │   ├── login.tsx           Masuk (L1)
-│   │   ├── field/              Area lapangan — layar sales HP: M1 outlet saya … M6 hari ini
+│   │   ├── field/              Area lapangan — layar sales HP: M1 tugas hari ini / outlet saya … M6 hari ini, M7 riwayat
 │   │   └── office/             Area kantor — layar admin, gudang, pimpinan: W1–W13 (menu difilter izin)
 │   ├── features/<modul>/       Sama dengan modul backend
 │   │   ├── api/                Hook TanStack Query tambahan (di luar hasil Orval)
@@ -113,7 +113,7 @@ frontend/
 │   ├── components/
 │   │   ├── ui/                 Komponen shadcn/ui (hasil `npx shadcn add`), boleh diubah
 │   │   ├── layout/             BottomNav, SideMenu, PageHeader, ConnectionStatus, LogoutButton
-│   │   └── common/             Komponen SIGAP lintas modul: StatusChip, NumberStepper, DataTable, OfflineBanner
+│   │   └── common/             Komponen SIGAP lintas modul: StatusChip, NumberStepper, DataTable, OfflineBanner; map/ (Leaflet: peta dasar, pilih titik, titik outlet)
 │   ├── lib/
 │   │   ├── api/generated/      Hasil Orval dari docs/api/openapi.json — JANGAN diedit manual
 │   │   ├── api/client.ts       Instance fetch + token Sanctum

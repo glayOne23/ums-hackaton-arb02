@@ -22,7 +22,7 @@ CRM & Inventory untuk **CV Arba'in Jaya Mandiri** — produsen dan distributor p
 | 😣 Masalah sekarang | ✅ Dengan SIGAP |
 | --- | --- |
 | Satu kunjungan diketik ulang di 4–5 file Excel | Dicatat sekali di HP, semua laporan ikut terbarui |
-| Outlet terlewat berbulan-bulan | Daftar outlet diurutkan dari yang paling lama tidak dikunjungi |
+| Outlet terlewat berbulan-bulan | Layar pertama sales adalah **Tugas hari ini**: outlet yang perlu didatangi beserta alasannya, petunjuk arah ke Google Maps, dan peta sebaran outlet |
 | Produk kedaluwarsa di rak tidak terdeteksi | Batch & ED tercatat sampai ke tiap outlet, ada peringatan tarik |
 | Tagihan tunda menumpuk tanpa daftar | Daftar belum dibayar per outlet, saran tagih otomatis |
 | Pimpinan baru tahu kinerja di akhir bulan | Ringkasan harian: performa sales, outlet aktif, perputaran stok |
@@ -35,8 +35,8 @@ Satu aplikasi PWA untuk semua peran. Bisa dipasang di HP, tablet, laptop, dan PC
 
 | Peran | Perangkat | Pekerjaan utama di SIGAP |
 | --- | --- | --- |
-| 🧑‍💼 **Sales** | HP, sering tanpa sinyal | Kunjungan titip jual (1 layar), beli langsung/tempo, nota WhatsApp, minta barang |
-| 🗂️ **Admin Kantor** | Laptop/PC | Outlet & penugasan, produk & potongan, tagihan & setoran, laporan, pengaturan, impor Excel |
+| 🧑‍💼 **Sales** | HP, sering tanpa sinyal | Tugas hari ini (daftar & peta), petunjuk arah, kunjungan titip jual (1 layar), beli langsung/tempo, nota WhatsApp, minta barang, riwayat per tanggal |
+| 🗂️ **Admin Kantor** | Laptop/PC | Outlet, titik lokasi & peta outlet, penugasan, produk & potongan, tagihan & setoran, laporan, pengaturan, impor Excel |
 | 📦 **Admin Gudang** | PC/tablet | Barang masuk per batch, siapkan barang sales, retur, opname |
 | 📊 **Pimpinan** | HP/laptop | Ringkasan, laporan, persetujuan potongan |
 
@@ -85,7 +85,7 @@ Semua rancangan ada di [`docs/pengembangan/`](docs/pengembangan/). Baca sesuai k
 | 02 | [Software Requirements Specification](docs/pengembangan/02_Software_Requirements_Specification.md) | Kebutuhan fungsional (MoSCoW), UX, non-fungsional, skenario uji |
 | 03 | [Business Process Model](docs/pengembangan/03_Business_Process_Model.md) | Alur as-is → to-be P1–P10 (gudang, kunjungan, tagihan, retur, opname) |
 | 04 | [System Design Document](docs/pengembangan/04_System_Design_Document.md) | Arsitektur, library, model data, logika bisnis, offline, API, izin |
-| 05 | [Wireframe dan Mockup](docs/pengembangan/05_Wireframe_dan_Mockup.md) | Daftar layar M1–M6 (sales) dan W1–W13 (kantor), wireframe |
+| 05 | [Wireframe dan Mockup](docs/pengembangan/05_Wireframe_dan_Mockup.md) | Daftar layar M1–M7 (sales) dan W1–W14 (kantor), wireframe |
 | 06 | [Rancangan Modul Maklon](docs/pengembangan/06_Rancangan_Modul_Maklon.md) | Modul maklon (fase setelah purwarupa inti) |
 | 07 | [Pedoman UI/UX](docs/pengembangan/07_Pedoman_UI_UX.md) | **Wajib untuk frontend:** warna, huruf, komponen, bahasa, token CSS |
 | 08 | [Struktur Folder](docs/pengembangan/08_Struktur_Folder.md) | **Wajib untuk semua developer:** susunan kode per modul |

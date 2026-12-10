@@ -39,6 +39,10 @@ test('"Tidak ada yang laku" saves without a signal and sends later (KS-03, KS-11
   await openOutletWithShelfStock(sales)
   await sales.context().setOffline(true)
   await sales.getByRole('button', { name: 'Tidak ada yang laku' }).click()
+  // An outlet with an older unpaid bill asks about that payment first
+  const oldBill = sales.getByRole('dialog', { name: 'Catat pembayaran tagihan' })
+  await expect(oldBill.or(sales.getByText('Tersimpan di HP')).first()).toBeVisible()
+  if (await oldBill.count()) await oldBill.getByRole('button', { name: 'Belum bayar' }).click()
 
   await expect(sales).toHaveURL(/\/field\/receipt\//)
   await expect(sales.getByText('Tersimpan di HP, akan terkirim saat ada sinyal')).toBeVisible()

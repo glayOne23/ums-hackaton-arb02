@@ -7,6 +7,8 @@ import { signInAs } from './support/accounts'
 // Each account signs in once per project: the login limit (6/min per account) counts every attempt.
 
 test('office admin adds an outlet, sees the similar-name warning, and assigns a sales', async ({ page }) => {
+  // Add, assign, edit, delete, undo, delete, restore, delete: many steps in one test
+  test.slow()
   await signInAs(page, 'kantor')
   await expect(page).toHaveURL(/\/office$/)
 
@@ -77,6 +79,7 @@ test('sales sees only their own outlets and cannot open the office list', async 
   await signInAs(page, 'sales2')
   await expect(page).toHaveURL(/\/field$/)
 
+  await page.getByRole('button', { name: /^Outlet saya/ }).click()
   await expect(page.getByText('AP Sehat Sentosa Contoh')).toBeVisible()
   // Assigned to sales1 only
   await expect(page.getByText('Apotek Kartasura Contoh')).toHaveCount(0)

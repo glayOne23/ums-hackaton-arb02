@@ -2,6 +2,8 @@
 
 16 November 2026 · Ren (Antech Async) · Versi online: https://claude.ai/artifact/2FqoDLFpATaJ8x8MYz741z
 
+**Pembaruan 10 Desember 2026:** titik lokasi outlet dan peta sebaran outlet (OT-08); tugas hari ini, petunjuk arah, riwayat, dan peta outlet di HP sales (KS-01, KS-13, KS-15–17). Versi online belum memuat pembaruan ini.
+
 **Versi 2 — analisis ulang.** Lebih sederhana: 4 peran bawaan, persetujuan hanya di 2 tempat, akuntansi dikeluarkan, maklon dirancang terpisah di dokumen 06. Lebih fleksibel: semua aturan bisnis diatur dari menu Pengaturan.
 
 SIGAP adalah aplikasi **CRM & Inventory** untuk CV Arba'in Jaya Mandiri. Semua peran memakai satu aplikasi PWA yang bisa dipasang dan menyesuaikan layar HP, tablet, laptop, maupun PC; aplikasi tetap bisa dipakai tanpa sinyal untuk pekerjaan lapangan. Sistem mencatat outlet, kunjungan sales (titip jual maupun beli langsung), stok di gudang, di bawaan sales, dan di outlet, tagihan yang belum dibayar, serta laporan ringkas untuk pimpinan. Prioritas memakai MoSCoW: **M** = wajib di purwarupa, **S** = sebaiknya ada, **C** = nanti.
@@ -10,11 +12,11 @@ SIGAP adalah aplikasi **CRM & Inventory** untuk CV Arba'in Jaya Mandiri. Semua p
 
 | Termasuk | Tidak termasuk |
 | --- | --- |
-| Daftar outlet & riwayatnya (CRM) | Modul maklon (dirancang di dokumen 06, dibangun setelah purwarupa inti) |
+| Daftar outlet & riwayatnya (CRM), termasuk titik lokasi dan peta sebaran outlet | Modul maklon (dirancang di dokumen 06, dibangun setelah purwarupa inti) |
 | Produk, harga, potongan | Purchasing bahan baku & kemasan |
 | Stok gudang (batch, ED), barang keluar ke sales, retur, opname | Jurnal / pembukuan akuntansi |
 | Aplikasi sales: kunjungan titip jual & beli langsung, nota, foto bukti | Integrasi marketplace |
-| Tagihan & pembayaran sederhana | Peta rute / GPS tracking |
+| Tagihan & pembayaran sederhana | Pelacakan posisi sales secara langsung (GPS tracking) dan penyusunan rute otomatis; petunjuk arah diserahkan ke Google Maps |
 | Laporan analitik ringkas + 10 laporan CATATAN |  |
 | Pengaturan aturan bisnis, peran & hak akses |  |
 | Impor/ekspor Excel |  |
@@ -43,6 +45,7 @@ Ada 4 peran bawaan. Hak akses setiap peran bisa dicentang ulang, dan peran baru 
 | OT-05 | Sales mengusulkan outlet baru dari lapangan; aktif setelah dicek admin | S |
 | OT-06 | Gabungkan dua outlet yang ternyata sama (riwayat ikut digabung) | S |
 | OT-07 | Stok standar per produk per outlet, opsional (mitra tidak punya standar; boleh dikosongkan) | S |
+| OT-08 | Titik lokasi outlet, diisi dengan pin di peta, GPS perangkat, atau ketik koordinat (juga lewat impor Excel); menu **Peta outlet** menampilkan sebaran outlet dengan saringan yang sama dengan daftar outlet dan pilihan peta dasar terbuka (tanpa ubin Google) | S |
 
 ### 3.2 Produk & harga (PR)
 
@@ -70,7 +73,7 @@ Ada 4 peran bawaan. Hak akses setiap peran bisa dicentang ulang, dan peran baru 
 
 | ID | Kebutuhan | Prioritas |
 | --- | --- | --- |
-| KS-01 | Daftar outlet sales diurutkan dari yang paling lama tidak dikunjungi, dengan tanda: belum dikunjungi bulan ini, ada tagihan, ada produk mendekati ED | M |
+| KS-01 | Layar pertama sales adalah **Tugas hari ini**: outlet yang belum dikunjungi hari ini dan punya alasan untuk didatangi, yaitu jadwal kunjungan (siklus lewat atau belum pernah), nota lewat/segera jatuh tempo (sesuai pengingat jatuh tempo di Pengaturan), atau barang mendekati ED. Saringan **Outlet saya** berisi semua outlet sales itu, diurutkan dari yang paling lama tidak dikunjungi | M |
 | KS-02 | **Outlet titip jual**: kolom "sisa di rak" sudah terisi sama dengan titipan; sales hanya mengubah yang berkurang | M |
 | KS-03 | Tombol cepat "Tidak ada yang laku" untuk menyimpan kunjungan tanpa perubahan | M |
 | KS-04 | Laku, nilai tagihan (setelah potongan), dan stok akhir dihitung otomatis | M |
@@ -82,8 +85,11 @@ Ada 4 peran bawaan. Hak akses setiap peran bisa dicentang ulang, dan peran baru 
 | KS-10 | Foto Form Kunjungan bercap (wajib/opsional sesuai Pengaturan) | M |
 | KS-11 | Bekerja tanpa sinyal; terkirim otomatis saat ada sinyal; tidak pernah dobel | M |
 | KS-12 | Sales bisa memperbaiki kunjungan di hari yang sama; setelah itu lewat admin; semua perubahan tercatat | M |
-| KS-13 | Ringkasan hari ini: outlet dikunjungi, uang yang dibawa, stok bawaan | M |
+| KS-13 | Ringkasan hari ini: outlet sudah dikunjungi, tugas tersisa (hitungan sama dengan KS-01), uang yang dibawa, stok bawaan; permintaan ke gudang yang tampil hanya yang masih diproses dan yang selesai 7 hari terakhir | M |
 | KS-14 | Notifikasi saat ditugaskan ke outlet baru | S |
+| KS-15 | Tombol **Petunjuk arah** ke outlet yang punya titik lokasi: membuka Google Maps dengan titik awal lokasi HP; bila lokasi tidak terbaca, titik awal diisi sales di Google Maps | S |
+| KS-16 | **Riwayat** kerja sales per tanggal (bawaan kemarin): kunjungan dan penjualan beserta barangnya, uang diterima, nota belum terkirim, dan permintaan ke gudang | S |
+| KS-17 | **Peta outlet saya**: outlet sales itu di peta, berwarna menurut tugas hari ini / sudah dikunjungi / lainnya, dengan tombol mulai kunjungan, petunjuk arah, dan posisi saya | S |
 
 ### 3.5 Tagihan & pembayaran (TG)
 
@@ -256,8 +262,8 @@ Prinsip: **setiap kesalahan bisa diperbaiki oleh pengguna sendiri, tanpa program
 
 | Kebutuhan mitra / brief | Kebutuhan SRS |
 | --- | --- |
-| CRM: database pelanggan & riwayat pesanan outlet | OT-01–07, KS-07 |
-| Pelacakan kunjungan & penjualan sales | KS-01–13, LP-02, LP-05 |
+| CRM: database pelanggan & riwayat pesanan outlet | OT-01–08, KS-07 |
+| Pelacakan kunjungan & penjualan sales | KS-01–17, LP-02, LP-05 |
 | Akurasi stok, cegah stockout & penumpukan | GD-01–08, KS-05, LP-04, LP-08 |
 | Analitik: performa sales, outlet aktif, perputaran stok | LP-01–04 |
 | 10 laporan CATATAN | LP-05–12 |

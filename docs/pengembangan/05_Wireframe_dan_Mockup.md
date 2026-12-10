@@ -89,12 +89,13 @@ Semua peran memakai satu aplikasi PWA. Setiap layar punya tiga susunan dari komp
 | Kode | Layar | Pengguna | Status |
 | --- | --- | --- | --- |
 | L1 | Masuk (nomor HP/username + kata sandi) | Semua | Ada di Figma — sederhanakan |
-| M1 | Outlet saya | Sales | **Baru** |
+| M1 | Tugas hari ini / Outlet saya (daftar & peta) | Sales | **Baru** (tugas hari ini & peta: 10 Des 2026) |
 | M2 | Kunjungan titip jual (satu layar) | Sales | **Baru** |
 | M3 | Lembar bayar & simpan | Sales | **Baru** |
 | M4 | Nota | Sales | **Baru** |
 | M5 | Penjualan beli langsung / tempo | Sales | **Baru** |
 | M6 | Hari ini: stok bawaan, minta barang, uang dibawa | Sales | **Baru** |
+| M7 | Riwayat per tanggal | Sales | **Baru** (10 Des 2026) |
 | W1 | Ringkasan pimpinan | Pimpinan | Ada (D1/D2) — **revisi** |
 | W2 | Profil outlet (CRM) | Admin Kantor | **Baru** |
 | W3 | Daftar outlet + penugasan | Admin Kantor | Ada (SL1–SL7) — revisi data |
@@ -108,6 +109,7 @@ Semua peran memakai satu aplikasi PWA. Setiap layar punya tiga susunan dari komp
 | W11 | Perbaiki / koreksi / batalkan / ubah status transaksi | Semua peran (sesuai izin) | Baru |
 | W12 | Riwayat perubahan | Semua peran | Baru |
 | W13 | Perlu dicek (konflik offline) & Tempat sampah | Admin Kantor, Admin Gudang | Baru |
+| W14 | Peta outlet (sebaran outlet; titik lokasi diisi di form outlet) | Admin Kantor, Pimpinan | Baru (10 Des 2026) |
 | MK-W1–W8 | Layar modul maklon (lihat dokumen 06) | Tim maklon | Baru (fase maklon) |
 
 ## 3. Alur sales
@@ -121,13 +123,15 @@ flowchart LR
   M3 --> M4["M4 Nota"]
   M4 --> M1
   M1 --> M6["M6 Hari ini"]
+  M1 --> M7["M7 Riwayat"]
+  M1 -. "Petunjuk arah" .-> GM["Google Maps"]
 ```
 
 Kunjungan tanpa perubahan: M1 → M2 → "Tidak ada yang laku" → selesai (3 ketukan).
 
 ## 4. Wireframe layar sales (dirancang untuk HP dulu)
 
-### M1 — Outlet saya
+### M1 — Tugas hari ini / Outlet saya
 
 ```text
 +--------------------------------------+
@@ -135,29 +139,41 @@ Kunjungan tanpa perubahan: M1 → M2 → "Tidak ada yang laku" → selesai (3 ke
 | 2 kunjungan menunggu sinyal          |
 +--------------------------------------+
 | [ Cari outlet...                 ]   |
-| (Perlu dikunjungi 41) (Belum bayar 9)|
+| Tugas hari ini                       |
+| 12 outlet perlu didatangi .          |
+| 9 sudah dikunjungi hari ini          |
+| (Tugas hari ini 12) (Outlet saya 53) |
+| (Belum bayar 9)                      |
+| [  Daftar  |  Peta  ]                |
 +--------------------------------------+
-| AP SARI FARMA            Surakarta   |
-| 42 hari lalu  . Belum bayar 86 rb    |
+| AP SARI FARMA       Surakarta  [>>]  |
+| 42 hari lalu                   [WA]  |
+| (Jadwal kunjungan) (Tagih 86 rb)     |
 | ! 1 produk dekat kedaluwarsa         |
 |--------------------------------------|
-| AP BALAPAN               Surakarta   |
+| AP BALAPAN          Surakarta  [>>]  |
 | 226 hari lalu  (sangat lama)         |
-|--------------------------------------|
-| TOYYIBA                  Surakarta   |
-| Selesai hari ini            [v]      |
+| (Jadwal kunjungan)                   |
 +--------------------------------------+
-| [Outlet]   [Hari ini]   [Bantuan]    |
+| [Outlet] [Hari ini] [Riwayat] [Bantuan]|
 +--------------------------------------+
 ```
 
-Catatan: diurutkan dari yang paling lama tidak dikunjungi. Satu ketukan pada baris membuka M2 (outlet titip) atau M5 (outlet beli/tempo).
+Catatan:
+
+- Layar pertama setelah masuk. **Tugas hari ini** berisi outlet yang belum dikunjungi hari ini dan punya alasan: jadwal kunjungan, tagihan lewat/segera jatuh tempo, atau barang dekat kedaluwarsa. Outlet yang selesai keluar dari daftar; bila kosong tampil "Tugas hari ini sudah selesai semua".
+- **Outlet saya** berisi semua outlet sales itu, diurutkan dari yang paling lama tidak dikunjungi. Kotak cari selalu mencari di semua outlet.
+- `[>>]` = **Petunjuk arah** (hanya outlet yang punya titik lokasi): Google Maps dari lokasi HP ke outlet. `[WA]` = WhatsApp outlet.
+- **Peta** menampilkan outlet di saringan yang sama: merah = tugas hari ini, hijau = sudah dikunjungi, biru = lainnya. Ketuk titik untuk Mulai kunjungan / Petunjuk arah; tombol **Posisi saya** menampilkan lokasi HP.
+- Satu ketukan pada baris membuka M2 (outlet titip) atau M5 (outlet beli/tempo).
 
 ### M2 — Kunjungan titip jual (satu layar)
 
 ```text
 +-------------------------------------+
 | < AP SARI FARMA      Apotek . 16%   |
+|   Jl. Slamet Riyadi 12              |
+|   [ Petunjuk arah ]                 |
 +-------------------------------------+
 | [   TIDAK ADA YANG LAKU   ]         |
 | atau ubah sisa yang berkurang:      |
@@ -240,7 +256,8 @@ Catatan: kalimat saran mengikuti angka di Pengaturan (mis. "lebih dari 3" bila d
 ```text
 +-------------------------------------+
 | Hari ini . 16 Nov                   |
-| Dikunjungi 9 / rencana 12           |
+| Sudah dikunjungi          9 outlet  |
+| Tugas tersisa            3 outlet > |
 | Uang dibawa       Rp 1.240.000      |
 |-------------------------------------|
 | Stok bawaan                         |
@@ -249,6 +266,34 @@ Catatan: kalimat saran mengikuti angka di Pengaturan (mis. "lebih dari 3" bila d
 | [ Minta barang ke gudang ]          |
 +-------------------------------------+
 ```
+
+Catatan: "Tugas tersisa" sama dengan jumlah di M1 dan membuka M1. Permintaan ke gudang yang tampil hanya yang masih diproses dan yang selesai dalam 7 hari terakhir (paling banyak 5); **Cocokkan ED** hanya pada barang keluar terakhir.
+
+### M7 — Riwayat
+
+```text
++-------------------------------------+
+| Riwayat                             |
+| [<] [ 15/11/2026      ] [>]         |
+| (Kemarin) (Hari ini)                |
+| Sabtu, 15 November 2026             |
+|-------------------------------------|
+| Outlet      Penjualan   Uang        |
+| 11          Rp 1,9 jt   Rp 1,2 jt   |
+|-------------------------------------|
+| Kunjungan & penjualan               |
+| AP SARI FARMA                    v  |
+| 08.10 . Titip jual . NT-2611-0031   |
+| Laku 3 . Rp 189.000 . dibayar ...   |
+|   Madu Hitam Pahit: laku 3 . isi 3  |
+|   [ Perbaiki ]                      |
+|-------------------------------------|
+| Permintaan ke gudang                |
+| PB-2611-0007 . 16.20  Sudah keluar  |
++-------------------------------------+
+```
+
+Catatan: dibuka di tanggal kemarin; tanggal depan tidak bisa dipilih. Nota yang belum terkirim di tanggal itu ikut tampil. Butuh sinyal.
 
 ## 5. Wireframe layar admin & pimpinan (versi laptop/PC; di HP & tablet mengikuti pola bagian 1.1)
 
@@ -416,6 +461,30 @@ Catatan: sebelum disimpan, sistem selalu menampilkan **dampak** koreksi (stok, t
 | terakhir terkirim 15/11 18:20    |                                       |
 +--------------------------------------------------------------------------+
 ```
+
+### W14 — Peta outlet
+
+```text
++--------------------------------------------------------------------------+
+| Peta outlet                                            [ Daftar outlet ] |
+| 13 outlet di peta . 2 belum punya titik lokasi                           |
+| [Cari] [Kabupaten v] [Jenis v] [Cara jual v] [Sales v] [Status: Aktif v] |
+| (o) Titip jual (9)   (o) Beli langsung (2)   (o) Tempo (2)               |
+|+------------------------------------------------------------------------+|
+||  [+]                                                        [Peta dasar]||
+||  [-]        o    o                                                     ||
+||                 o  o o       +---------------------------+             ||
+||          o                   | Apotek Kartasura Contoh   |             ||
+||                              | OT-0003 . Apotek . Titip  |             ||
+||                              | Sales: Endri              |             ||
+||                              | Buka profil  Petunjuk arah|             ||
+||                              +---------------------------+             ||
+|+------------------------------------------------------------------------+|
+| v Belum punya titik lokasi (2)                    [Tetapkan titik]       |
++--------------------------------------------------------------------------+
+```
+
+Catatan: titik lokasi diisi di form outlet (pin di peta, GPS perangkat, atau ketik koordinat) atau lewat impor Excel. Peta dasar bisa dipilih: peta jalan, peta terang, satelit, satelit + nama jalan, topografi; pilihan diingat per perangkat.
 
 Layar modul maklon (papan order, detail order, jadwal produksi, tagihan bertahap) ada di dokumen 06\_Rancangan\_Modul\_Maklon, bagian 8.
 

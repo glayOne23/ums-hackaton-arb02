@@ -122,6 +122,7 @@ Prinsip memilih library: (1) utamakan paket resmi Laravel atau pengelola besar y
 | Ikon & notifikasi kecil | lucide-react, sonner | Ringan, gaya serasi dengan shadcn/ui | — |
 | Kompres foto form (NF-02) | browser-image-compression | Foto ≤ 200 KB sebelum dikirim | Kompres di server (boros kuota sales) |
 | Pindai barcode (PW-10, opsional) | @zxing/browser | Jalan di Android & iOS lewat kamera | Aplikasi native |
+| Peta titik outlet & sebaran outlet (OT-08, KS-17) | Leaflet 1.9 (langsung, tanpa pembungkus React), peta dasar terbuka: OpenStreetMap, CARTO, Esri, OpenTopoMap, masing-masing dengan keterangan sumbernya | Ringan (±40 KB gzip), dimuat hanya saat peta dibuka; tanpa kunci API | Ubin Google Maps tanpa Maps API resmi (melanggar ketentuan Google); react-leaflet (lapisan tambahan yang tidak dibutuhkan) |
 
 **Kualitas & pengujian**
 
@@ -139,10 +140,10 @@ Prinsip memilih library: (1) utamakan paket resmi Laravel atau pengelola besar y
 
 | Modul | Kebutuhan SRS | Layar utama |
 | --- | --- | --- |
-| Outlet (CRM) | OT-01–07 | Daftar outlet, profil outlet, penugasan, gabung outlet |
+| Outlet (CRM) | OT-01–08 | Daftar outlet, profil outlet, penugasan, gabung outlet, peta outlet |
 | Produk & harga | PR-01–04 | Produk, potongan, daftar harga |
 | Gudang | GD-01–08 | Barang masuk, permintaan sales, retur, opname, kartu stok |
-| Kunjungan sales | KS-01–14 | Outlet saya, kunjungan, nota, stok bawaan, hari ini |
+| Kunjungan sales | KS-01–17 | Tugas hari ini / outlet saya (daftar & peta), kunjungan, nota, stok bawaan, hari ini, riwayat |
 | Tagihan | TG-01–04 | Belum dibayar, pembayaran, setoran |
 | Laporan | LP-01–12 | Ringkasan, performa sales, outlet aktif, perputaran stok, 8 laporan CATATAN |
 | Pengaturan | PG-01–10, AK, IE | Aturan, peran & izin, pengguna, impor/ekspor |
@@ -319,7 +320,7 @@ sequenceDiagram
   participant API as API SIGAP
   participant R as Basis data
   S->>API: Pagi / saat ada sinyal: unduh paket kerja
-  API-->>S: Outlet, titipan, harga, potongan, pengaturan, stok bawaan
+  API-->>S: Outlet (+ titik lokasi), titipan, tagihan terbuka, harga, potongan, pengaturan, stok bawaan
   S->>DB: Simpan transaksi (client_uuid)
   Note over S,DB: Tanpa sinyal: tetap tersimpan
   S->>API: Kirim saat ada sinyal
@@ -334,6 +335,7 @@ sequenceDiagram
 
 - Paket kerja dikompres dan hanya berisi outlet tugas sales; target ≤ 300 KB untuk ±150 outlet. Kuota data ditanggung sales sendiri, jadi unduhan berikutnya hanya berisi data yang berubah sejak sinkron terakhir; target total ≤ 5 MB per hari kerja. Spesifikasi minimal HP sales: RAM 4 GB.
 - Foto form dikompres di HP (≤ 200 KB) dan dikirim terpisah setelah data angka, supaya angka cepat sampai. Opsi Hemat Data di Pengaturan menunda kiriman foto sampai HP tersambung Wi-Fi (terdeteksi di Chrome Android) atau sampai sales menekan "Kirim foto".
+- **Tugas hari ini** (KS-01) dan peta outlet sales (KS-17) dihitung di HP dari paket kerja, jadi tetap jalan tanpa sinyal (gambar peta tetap butuh sinyal). Petunjuk arah (KS-15) membuka Google Maps dengan tujuan titik outlet tanpa titik awal, sehingga Google Maps memakai lokasi HP. **Riwayat** (KS-16) dibaca langsung dari server (`GET /sales/transactions?from=&to=`), jadi butuh sinyal.
 - Bila saldo di server berbeda dari `titipan_awal` di HP (mis. outlet dikunjungi dua sales), transaksi tetap disimpan dan diberi tanda "perlu dicek" untuk admin. Sales tidak diganggu.
 
 ## 6. API (ringkas)
@@ -348,6 +350,8 @@ sequenceDiagram
 | POST | `/barang-masuk`, `/retur`, `/opname` | Gudang |
 | PATCH | `/persetujuan/{id}` | Setujui / tolak (semua jenis) |
 | CRUD | `/outlet`, `/produk`, `/potongan`, `/penugasan`, `/stok-standar` | Data |
+| GET | `/outlets/map` | Titik semua outlet untuk Peta outlet kantor (OT-08), dengan saringan daftar outlet |
+| GET | `/sales/transactions?from=&to=` | Nota milik sales itu per tanggal, untuk Riwayat (KS-16) |
 | POST | `/outlet/{id}/gabung` | Gabungkan outlet dobel |
 | GET/PATCH | `/pengaturan` | Baca/ubah aturan |
 | CRUD | `/peran`, `/pengguna` | Akses |
