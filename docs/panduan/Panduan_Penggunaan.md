@@ -45,11 +45,19 @@ Pekerjaan lapangan tetap bisa dicatat tanpa sinyal. Layar menampilkan **Tersimpa
 
 ## 2. Sales (HP)
 
-Menu bawah: **Outlet**, **Hari ini**, **Bantuan**.
+Menu bawah: **Outlet**, **Hari ini**, **Riwayat**, **Bantuan**.
 
-### Melihat outlet yang perlu dikunjungi
+### Tugas hari ini
 
-Layar **Outlet saya** mengurutkan outlet dari yang paling lama tidak dikunjungi. Tanda di kartu:
+Setelah masuk, layar pertama adalah **Tugas hari ini**: daftar outlet yang perlu didatangi hari ini dan belum dikunjungi. Alasannya tertulis di kartu:
+
+| Tanda di kartu | Artinya |
+| --- | --- |
+| **Jadwal kunjungan** | Sudah lewat siklus kunjungan (bawaan 30 hari), atau belum pernah dikunjungi |
+| **Tagih Rp …** | Ada nota yang sudah atau hampir jatuh tempo (bawaan 3 hari lagi) |
+| **… produk dekat kedaluwarsa** | Ada barang di rak yang perlu ditarik |
+
+Outlet yang sudah dikunjungi hari ini keluar dari daftar. Bila semuanya selesai, muncul **Tugas hari ini sudah selesai semua**. Saringan **Outlet saya** menampilkan semua outlet yang ditugaskan kepada Anda, diurutkan dari yang paling lama tidak dikunjungi; **Belum bayar** hanya yang masih punya tagihan. Kotak cari selalu mencari di semua outlet. Warna garis kiri kartu:
 
 | Tanda | Artinya |
 | --- | --- |
@@ -57,7 +65,35 @@ Layar **Outlet saya** mengurutkan outlet dari yang paling lama tidak dikunjungi.
 | Garis kuning | Belum dibayar, atau sudah lama tidak dikunjungi |
 | Garis hijau | Sudah dikunjungi hari ini |
 
-Pakai saringan **Perlu dikunjungi** atau **Belum bayar** untuk mempersempit daftar. Tombol WhatsApp di kartu membuka chat dengan outlet.
+Tombol di kanan kartu:
+
+- **Petunjuk arah** (ikon panah biru, hanya untuk outlet yang sudah punya titik lokasi) membuka Google Maps dengan rute ke outlet. Titik awalnya otomatis lokasi HP Anda. Bila Google Maps tidak bisa membaca lokasi (GPS mati atau izin lokasi ditolak), isi titik awal sendiri di Google Maps.
+- **WhatsApp** membuka chat dengan outlet.
+
+Tombol **Petunjuk arah** juga ada di bagian atas layar kunjungan dan penjualan, di bawah alamat outlet.
+
+### Peta outlet saya
+
+Di layar **Outlet**, pilih **Peta** (di bawah saringan) untuk melihat sebaran outlet Anda. Peta mengikuti saringan dan kotak cari yang sedang dipakai. Warna titik:
+
+| Warna | Artinya |
+| --- | --- |
+| Merah | Tugas hari ini |
+| Hijau | Sudah dikunjungi hari ini |
+| Biru | Tidak ada tugas hari ini |
+
+Ketuk titik untuk melihat nama, alamat, dan alasan tugasnya, lalu **Mulai kunjungan** atau **Petunjuk arah**. Tombol **Posisi saya** menampilkan lokasi HP di peta. Outlet yang belum punya titik lokasi tidak muncul di peta; jumlahnya tertulis di bawah peta. Daftar outlet tetap bisa dibuka tanpa sinyal, tetapi gambar peta butuh sinyal.
+
+### Riwayat
+
+Menu **Riwayat** menampilkan apa yang sudah Anda kerjakan di satu hari. Saat dibuka, yang tampil adalah **kemarin**. Ganti tanggal dengan tombol **‹ ›**, kotak tanggal, atau pilihan cepat **Kemarin** / **Hari ini**. Isinya:
+
+- ringkasan: jumlah outlet dikunjungi, penjualan, dan uang diterima;
+- **Kunjungan & penjualan** dari pagi ke sore. Ketuk satu nota untuk melihat barang yang laku, ditarik, dan diisi, status tagihannya, serta tombol **Perbaiki**. Nota yang dibatalkan atau dikoreksi ditandai;
+- nota yang masih **Menunggu sinyal** atau **Gagal terkirim** di tanggal itu;
+- **Permintaan ke gudang** yang dibuat di tanggal itu.
+
+Riwayat diambil dari server, jadi butuh sinyal.
 
 ### Kunjungan titip jual
 
@@ -93,7 +129,9 @@ Untuk outlet **Beli langsung** atau **Tempo**:
 
 ### Hari ini
 
-Rekap hari ini: outlet yang sudah dikunjungi, uang yang Anda bawa, dan stok bawaan. Nota yang **gagal kirim** bisa dikirim lagi dari sini dengan **Kirim ulang**.
+Rekap hari ini: jumlah outlet yang **sudah dikunjungi**, **tugas tersisa** (sama dengan jumlah di **Tugas hari ini**; ketuk untuk membukanya), uang yang Anda bawa, dan stok bawaan per ED. Nota yang **gagal kirim** bisa dikirim lagi dari sini dengan **Kirim ulang**.
+
+**Permintaan ke gudang** hanya menampilkan permintaan yang masih diproses dan yang selesai dalam 7 hari terakhir (paling banyak 5), jadi riwayat lama tidak menumpuk. Tombol **Cocokkan ED** hanya ada di barang keluar yang terakhir.
 
 ### Cek ED (tanggal kedaluwarsa)
 
@@ -102,7 +140,7 @@ SIGAP mencatat ED setiap barang sampai ke rak outlet. Supaya catatannya tetap be
 - **Isi rak dengan ED lama di depan**, barang baru di belakang. Susun bawaan di tas per ED.
 - Bila kunjungan menampilkan **Cek ED kunjungan ini**, produk bertanda **Cek ED** dihitung per ED: kolom **Sisa di rak per ED** sudah terisi sesuai catatan, jadi **ubah hanya yang berbeda**. Ada ED di rak yang belum tercatat? Tekan **ED lain di rak**.
 - Saat mengisi ulang, baris **Isi** menyebut ED yang diambil. Bila bawaan punya beberapa ED, pilih yang benar di **Isi diambil dari**.
-- Barang baru dari gudang: di **Hari ini**, tekan **Cocokkan ED** pada permintaan yang **Sudah keluar**, lalu cocokkan dengan kemasan. **Cek ED bawaan** bisa dipakai kapan saja (butuh sinyal).
+- Barang baru dari gudang: di **Hari ini**, tekan **Cocokkan ED** pada permintaan **Sudah keluar** yang terakhir, lalu cocokkan dengan kemasan. **Cek ED bawaan** bisa dipakai kapan saja (butuh sinyal).
 
 ### Minta barang ke gudang
 

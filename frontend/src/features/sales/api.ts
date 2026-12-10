@@ -68,6 +68,8 @@ export function useSaveReceipt() {
 
 export interface TransactionFilters {
   page?: number
+  /** Rows per page (server: 1–100, default 25) */
+  per_page?: number
   from?: string
   to?: string
   needs_review?: boolean
@@ -86,6 +88,7 @@ export function useTransactions(filters: TransactionFilters) {
       api<Paginated<Transaction>>(
         `/sales/transactions${toQueryString({
           page: filters.page,
+          per_page: filters.per_page,
           from: filters.from,
           to: filters.to,
           type: filters.type,

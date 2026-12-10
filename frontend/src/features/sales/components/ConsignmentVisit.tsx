@@ -22,6 +22,7 @@ import { expiryLabel, isNear, otherMonths, shelfRows } from '@/lib/expiry'
 import type { ReceiptLine } from '../offline/db'
 import { buildReceipt } from '../receipt'
 import type { PackageOutlet, WorkPackage } from '../types'
+import { DirectionsLink } from './DirectionsLink'
 import { OpenInvoices } from './OpenInvoices'
 import { type Payment, PaymentSheet } from './PaymentSheet'
 
@@ -442,11 +443,13 @@ export function VisitHeader({ outlet, extra }: { outlet: PackageOutlet; extra?: 
       >
         <ChevronLeft className="size-6" aria-hidden />
       </Link>
-      <div className="min-w-0">
+      <div className="flex min-w-0 flex-col gap-1">
         <h1 className="text-xl font-bold tracking-tight wrap-break-word">{outlet.name}</h1>
         <p className="text-muted-foreground">
           {[outlet.outlet_type, discount && `potongan ${discount}`, extra].filter(Boolean).join(' · ')}
         </p>
+        {outlet.address && <p className="text-sm text-muted-foreground wrap-break-word">{outlet.address}</p>}
+        <DirectionsLink outlet={outlet} />
       </div>
     </header>
   )

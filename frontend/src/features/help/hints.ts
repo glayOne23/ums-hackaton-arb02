@@ -55,10 +55,16 @@ export const HINTS: ScreenHint[] = [
     text: 'Pilih produk dan jumlahnya. Gudang menyiapkan barang; Anda mendapat notifikasi saat siap diambil.',
   },
   {
+    id: 'field-history',
+    match: /^\/field\/history/,
+    title: 'Riwayat',
+    text: 'Apa yang sudah Anda kerjakan di satu hari: kunjungan, penjualan, uang diterima, dan permintaan ke gudang. Pilih tanggalnya di atas; ketuk nota untuk melihat barangnya. Butuh sinyal.',
+  },
+  {
     id: 'field-outlets',
     match: /^\/field\/?$/,
     title: 'Outlet saya',
-    text: 'Ketuk outlet untuk mulai kunjungan. Saring "Perlu dikunjungi" untuk yang lama tidak didatangi. Semua tetap bisa dipakai tanpa sinyal.',
+    text: 'Ini tugas hari ini: outlet yang perlu didatangi, dengan alasannya di kartu. Ketuk outlet untuk mulai kunjungan; ikon panah membuka petunjuk arah di Google Maps. "Outlet saya" berisi semua outlet Anda, dan "Peta" menampilkannya di peta. Semua tetap bisa dipakai tanpa sinyal.',
   },
 
   // Office

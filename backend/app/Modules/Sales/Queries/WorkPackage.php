@@ -34,7 +34,7 @@ final class WorkPackage
     /** Settings the phone needs to show the same suggestions as the server */
     private const SETTINGS = [
         'billing_threshold', 'billing_threshold_unit', 'expiry_withdrawal_months',
-        'visit_cycle_days', 'credit_term_days', 'form_photo_required', 'data_saver',
+        'visit_cycle_days', 'credit_term_days', 'due_reminder_days', 'form_photo_required', 'data_saver',
         // Printed on the nota (PG-09)
         'company_name', 'company_address', 'company_whatsapp', 'company_logo',
     ];
@@ -136,6 +136,11 @@ final class WorkPackage
                     'district' => $outlet->district,
                     'address' => $outlet->address,
                     'whatsapp_number' => $outlet->whatsapp_number,
+                    // The outlet's point, for "Petunjuk arah" in Google Maps; null = no point yet
+                    'location' => $outlet->latitude !== null && $outlet->longitude !== null ? [
+                        'latitude' => (float) $outlet->latitude,
+                        'longitude' => (float) $outlet->longitude,
+                    ] : null,
                     'sale_mode' => ['value' => $outlet->sale_mode->value, 'label' => $outlet->sale_mode->label()],
                     'visit_cycle_days' => $outlet->visit_cycle_days ?? Setting::int('visit_cycle_days'),
                     'last_visit_at' => isset($lastVisits[$outlet->id]) ? now()->parse($lastVisits[$outlet->id])->toIso8601String() : null,

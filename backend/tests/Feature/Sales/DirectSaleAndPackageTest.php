@@ -64,7 +64,14 @@ it('sends the work package with outlets, prices, carried goods, and rules (SDD Â
         ->assertJsonPath("data.outlets.0.prices.{$this->madu->id}.price", 50000)
         ->assertJsonPath('data.carried.0.qty', 10)
         ->assertJsonPath('data.today.visited_outlet_ids.0', $this->outlet->id)
-        ->assertJsonPath('data.settings.billing_threshold', 2);
+        ->assertJsonPath('data.settings.billing_threshold', 2)
+        ->assertJsonPath('data.outlets.0.location', null);
+
+    // With a point, the phone gets it for "Petunjuk arah"
+    $this->outlet->update(['latitude' => -7.5655, 'longitude' => 110.8167]);
+    $this->actingAs($this->sales)->getJson('/api/v1/sales/work-package')
+        ->assertJsonPath('data.outlets.0.location.latitude', -7.5655)
+        ->assertJsonPath('data.outlets.0.location.longitude', 110.8167);
 
     $this->actingAs($this->otherSales)->getJson('/api/v1/sales/work-package')->assertJsonCount(0, 'data.outlets');
 });

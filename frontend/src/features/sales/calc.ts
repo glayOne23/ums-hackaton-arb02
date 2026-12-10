@@ -177,3 +177,43 @@ export function isDue(outlet: PackageOutlet, now: Date = new Date()): boolean {
   const days = daysSince(outlet.last_visit_at, now)
   return days === null || days >= outlet.visit_cycle_days
 }
+
+/** Why an outlet is on today's task list. */
+export type TaskReason = 'visit' | 'bill' | 'expiry'
+
+/**
+ * Why the sales should go to this outlet today (empty = no reason):
+ * - visit: the visit cycle has passed, or never visited;
+ * - bill: a nota is overdue or falls due within due_reminder_days;
+ * - expiry: goods on the shelf are near their ED and should be taken back.
+ */
+export function taskReasons(outlet: PackageOutlet, dueReminderDays = 3, now: Date = new Date()): TaskReason[] {
+  const reasons: TaskReason[] = []
+  if (isDue(outlet, now)) reasons.push('visit')
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  const billSoon = (outlet.invoices ?? []).some((invoice) => {
+    const [y, m, d] = invoice.due_date.slice(0, 10).split('-').map(Number)
+    return invoice.overdue || (Date.UTC(y, m - 1, d) - today) / 86_400_000 <= dueReminderDays
+  })
+  if (billSoon) reasons.push('bill')
+  if (outlet.stock.some((s) => s.near_expiry_qty > 0)) reasons.push('expiry')
+  return reasons
+}
+
+/** Today's task list: outlets not visited yet today that have a reason, and how many are done. */
+export function todayTasks(pkg: WorkPackage, now: Date = new Date()) {
+  const visited = new Set(pkg.today.visited_outlet_ids)
+  const reasons = new Map<string, TaskReason[]>()
+  for (const outlet of pkg.outlets) {
+    if (visited.has(outlet.id)) continue
+    const why = taskReasons(outlet, pkg.settings.due_reminder_days ?? 3, now)
+    if (why.length > 0) reasons.set(outlet.id, why)
+  }
+  return { reasons, visited }
+}
+
+/** The day "Riwayat" opens on, as "YYYY-MM-DD": yesterday, since today is on "Hari ini". */
+export function yesterday(now: Date = new Date()): string {
+  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
+  return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`
+}

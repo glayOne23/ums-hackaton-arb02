@@ -50,6 +50,8 @@ export interface PackageOutlet {
   district: string
   address: string | null
   whatsapp_number: string | null
+  /** The outlet point for "Petunjuk arah"; null = none yet (optional: older packages lack it) */
+  location?: { latitude: number; longitude: number } | null
   sale_mode: { value: SaleModeValue; label: string }
   visit_cycle_days: number
   last_visit_at: string | null
@@ -69,6 +71,8 @@ export interface PackageSettings {
   expiry_withdrawal_months: number
   visit_cycle_days: number
   credit_term_days: number
+  /** Notas falling due within this many days are on the task list (optional: older packages lack it) */
+  due_reminder_days?: number
   form_photo_required: boolean
   /** Send form photos over Wi-Fi only (NF-02) */
   data_saver: boolean

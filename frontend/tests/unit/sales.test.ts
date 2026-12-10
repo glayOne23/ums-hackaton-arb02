@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { billingSuggestion, computeLine, daysSince, isDue, sumMoney, type VisitLine } from '@/features/sales/calc'
+import {
+  billingSuggestion,
+  computeLine,
+  daysSince,
+  isDue,
+  sumMoney,
+  taskReasons,
+  todayTasks,
+  yesterday,
+  type VisitLine,
+} from '@/features/sales/calc'
 import type { Receipt } from '@/features/sales/offline/db'
 import { applyPending } from '@/features/sales/offline/pending'
 import { owedAfter, receiptText } from '@/features/sales/receipt'
@@ -99,6 +109,50 @@ describe('visit dates (KS-01)', () => {
   })
 })
 
+describe("today's tasks", () => {
+  const now = new Date(2026, 10, 21, 9)
+  const recent = new Date(2026, 10, 15).toISOString()
+  const outlet = {
+    id: 'a',
+    last_visit_at: recent,
+    visit_cycle_days: 30,
+    invoices: [],
+    stock: [],
+  } as unknown as PackageOutlet
+  const invoice = (due_date: string, overdue = false) => ({
+    number: 'TG-1',
+    invoice_date: '2026-10-01',
+    due_date,
+    owed: 1000,
+    overdue,
+  })
+
+  it('gives no reason for an outlet visited lately with nothing due', () => {
+    expect(taskReasons(outlet, 3, now)).toEqual([])
+  })
+
+  it('lists the visit cycle, a nota due soon or overdue, and goods near ED', () => {
+    expect(taskReasons({ ...outlet, last_visit_at: null }, 3, now)).toEqual(['visit'])
+    expect(taskReasons({ ...outlet, invoices: [invoice('2026-11-24')] }, 3, now)).toEqual(['bill'])
+    expect(taskReasons({ ...outlet, invoices: [invoice('2026-11-25')] }, 3, now)).toEqual([])
+    expect(taskReasons({ ...outlet, invoices: [invoice('2026-11-01', true)] }, 3, now)).toEqual(['bill'])
+    const shelf = [{ product_id: 'p', qty: 4, near_expiry_qty: 2, nearest_expiry: '2027-01-31' }]
+    expect(taskReasons({ ...outlet, stock: shelf }, 3, now)).toEqual(['expiry'])
+  })
+
+  it('leaves out outlets already visited today, and counts them as done', () => {
+    const due = { ...outlet, id: 'b', last_visit_at: null }
+    const pkg = {
+      today: { visited_outlet_ids: ['c'] },
+      settings: { due_reminder_days: 3 },
+      outlets: [outlet, due, { ...due, id: 'c' }],
+    } as unknown as WorkPackage
+    const { reasons, visited } = todayTasks(pkg, now)
+    expect([...reasons.keys()]).toEqual(['b'])
+    expect(visited.size).toBe(1)
+  })
+})
+
 describe('money', () => {
   it('adds rupiah amounts without float drift', () => {
     expect(sumMoney([0.1, 0.2])).toBe(0.3)
@@ -179,5 +233,12 @@ describe('applyPending (NF-01: visits saved offline show at once)', () => {
 
   it('works out what is still owed after the nota', () => {
     expect(owedAfter(receipt('queued', { paid: 100000 }))).toBe(137200)
+  })
+})
+
+describe('history day', () => {
+  it('opens on yesterday, across a month end', () => {
+    expect(yesterday(new Date(2026, 11, 10, 9))).toBe('2026-12-09')
+    expect(yesterday(new Date(2027, 0, 1, 0, 30))).toBe('2026-12-31')
   })
 })

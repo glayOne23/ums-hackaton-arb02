@@ -1,6 +1,20 @@
 import { Link } from '@tanstack/react-router'
-import { ChevronRight, CircleAlert, CircleCheck, MessageCircle, Plus, Search, Store, Wallet } from 'lucide-react'
-import { useDeferredValue, useState } from 'react'
+import {
+  type LucideIcon,
+  CalendarClock,
+  List,
+  Map as MapIcon,
+  ChevronRight,
+  CircleAlert,
+  CircleCheck,
+  ClipboardCheck,
+  MessageCircle,
+  Plus,
+  Search,
+  Store,
+  Wallet,
+} from 'lucide-react'
+import { lazy, Suspense, useDeferredValue, useState } from 'react'
 import { ErrorState } from '@/components/common/ErrorState'
 import { StatusChip } from '@/components/common/StatusChip'
 import { Button } from '@/components/ui/button'
@@ -10,16 +24,23 @@ import { cn } from '@/lib/utils'
 import { whatsappLink } from '@/lib/whatsapp'
 import { usePermission } from '@/stores/session'
 import { useWorkPackage } from '../api'
-import { daysSince, isDue } from '../calc'
+import { daysSince, todayTasks, type TaskReason } from '../calc'
 import type { PackageOutlet } from '../types'
 import { InstallBanner } from '@/components/layout/InstallApp'
+import { DirectionsLink } from './DirectionsLink'
 import { PendingNotice } from './PendingNotice'
 
-type Filter = 'all' | 'due' | 'unpaid'
+type Filter = 'todo' | 'all' | 'unpaid'
+type View = 'list' | 'map'
+
+// Leaflet loads only when the map is opened, so the list stays light on the phone
+const FieldOutletMap = lazy(() => import('./FieldOutletMap'))
 
 /**
- * M1 — Outlet saya (KS-01): longest since the last visit first, with the
- * signs "belum dikunjungi", "belum bayar", and "dekat kedaluwarsa". One tap
+ * M1 — the sales' first screen (KS-01). Opens on "Tugas hari ini": the
+ * outlets to go to today, each with why (visit cycle passed, a nota due,
+ * goods near ED), not yet visited today. "Outlet saya" lists every assigned outlet, longest
+ * since the last visit first; "Peta" shows them on a map. A search looks through every outlet. One tap
  * opens the visit (consignment) or the sale (cash / credit). Works offline
  * from the work package.
  */
@@ -27,20 +48,30 @@ export function FieldOutletList() {
   const canPropose = usePermission('outlet.propose')
   const pkg = useWorkPackage()
   const [search, setSearch] = useState('')
-  const [filter, setFilter] = useState<Filter>('all')
+  const [filter, setFilter] = useState<Filter>('todo')
+  const [view, setView] = useState<View>('list')
   const query = useDeferredValue(search.trim().toLowerCase())
 
-  const visitedToday = new Set(pkg.data?.today.visited_outlet_ids ?? [])
+  const { reasons, visited: visitedToday } = pkg.data
+    ? todayTasks(pkg.data)
+    : { reasons: new Map<string, TaskReason[]>(), visited: new Set<string>() }
   const outlets = [...(pkg.data?.outlets ?? [])].sort(byLongestAway(visitedToday))
-  const due = outlets.filter((o) => !visitedToday.has(o.id) && isDue(o))
+  const todo = outlets.filter((o) => reasons.has(o.id))
   const unpaid = outlets.filter((o) => o.unpaid > 0)
-  const shown = (filter === 'due' ? due : filter === 'unpaid' ? unpaid : outlets).filter(
-    (o) =>
-      query === '' ||
-      o.name.toLowerCase().includes(query) ||
-      o.district.toLowerCase().includes(query) ||
-      (o.region?.toLowerCase().includes(query) ?? false),
-  )
+  // A search looks through every outlet, so a shop off today's list is still found
+  const shown =
+    query !== ''
+      ? outlets.filter(
+          (o) =>
+            o.name.toLowerCase().includes(query) ||
+            o.district.toLowerCase().includes(query) ||
+            (o.region?.toLowerCase().includes(query) ?? false),
+        )
+      : filter === 'todo'
+        ? todo
+        : filter === 'unpaid'
+          ? unpaid
+          : outlets
 
   return (
     <section className="flex flex-col gap-4">
@@ -62,16 +93,31 @@ export function FieldOutletList() {
         />
       </div>
 
+      {pkg.data && query === '' && filter === 'todo' && <TaskSummary todo={todo.length} done={visitedToday.size} />}
+
       <div className="flex flex-wrap gap-2" role="group" aria-label="Saring outlet">
-        <FilterChip active={filter === 'all'} onClick={() => setFilter('all')}>
-          Semua {outlets.length}
+        <FilterChip active={filter === 'todo'} onClick={() => setFilter('todo')}>
+          Tugas hari ini {todo.length}
         </FilterChip>
-        <FilterChip active={filter === 'due'} onClick={() => setFilter('due')}>
-          Perlu dikunjungi {due.length}
+        <FilterChip active={filter === 'all'} onClick={() => setFilter('all')}>
+          Outlet saya {outlets.length}
         </FilterChip>
         <FilterChip active={filter === 'unpaid'} onClick={() => setFilter('unpaid')}>
           Belum bayar {unpaid.length}
         </FilterChip>
+      </div>
+
+      <div
+        className="grid grid-cols-2 rounded-lg border border-border bg-card p-1 shadow-card"
+        role="group"
+        aria-label="Tampilan"
+      >
+        <ViewButton active={view === 'list'} onClick={() => setView('list')} icon={List}>
+          Daftar
+        </ViewButton>
+        <ViewButton active={view === 'map'} onClick={() => setView('map')} icon={MapIcon}>
+          Peta
+        </ViewButton>
       </div>
 
       {pkg.isPending ? (
@@ -82,6 +128,14 @@ export function FieldOutletList() {
         </div>
       ) : pkg.isError && !pkg.data ? (
         <ErrorState message={pkg.error.message} onRetry={() => pkg.refetch()} />
+      ) : shown.length === 0 && query === '' && filter === 'todo' && outlets.length > 0 ? (
+        <div className="flex flex-col items-center gap-3 py-12 text-center">
+          <ClipboardCheck className="size-12 text-success-text" aria-hidden />
+          <p className="text-lg">Tugas hari ini sudah selesai semua.</p>
+          <Button variant="outline" onClick={() => setFilter('all')}>
+            Lihat semua outlet saya
+          </Button>
+        </div>
       ) : shown.length === 0 ? (
         <div className="flex flex-col items-center gap-3 py-12 text-center">
           <Store className="size-12 text-muted-foreground" aria-hidden />
@@ -93,10 +147,19 @@ export function FieldOutletList() {
                 : 'Tidak ada outlet di saringan ini.'}
           </p>
         </div>
+      ) : view === 'map' ? (
+        <Suspense fallback={<div className="h-[60dvh] animate-pulse rounded-lg bg-muted motion-reduce:animate-none" />}>
+          <FieldOutletMap outlets={shown} reasons={reasons} visited={visitedToday} />
+        </Suspense>
       ) : (
         <ul className="flex flex-col gap-3">
           {shown.map((outlet) => (
-            <OutletRow key={outlet.id} outlet={outlet} done={visitedToday.has(outlet.id)} />
+            <OutletRow
+              key={outlet.id}
+              outlet={outlet}
+              done={visitedToday.has(outlet.id)}
+              reasons={reasons.get(outlet.id) ?? []}
+            />
           ))}
         </ul>
       )}
@@ -114,7 +177,7 @@ export function FieldOutletList() {
   )
 }
 
-function OutletRow({ outlet, done }: { outlet: PackageOutlet; done: boolean }) {
+function OutletRow({ outlet, done, reasons }: { outlet: PackageOutlet; done: boolean; reasons: TaskReason[] }) {
   const days = daysSince(outlet.last_visit_at)
   const nearExpiry = outlet.stock.filter((s) => s.near_expiry_qty > 0).length
   const consignment = outlet.sale_mode.value === 'consignment'
@@ -161,16 +224,21 @@ function OutletRow({ outlet, done }: { outlet: PackageOutlet; done: boolean }) {
               </span>
             )}
           </span>
-          {(done || outlet.unpaid > 0 || nearExpiry > 0) && (
+          {(done || reasons.length > 0 || outlet.unpaid > 0 || nearExpiry > 0) && (
             <span className="flex flex-wrap gap-2 pt-1">
               {done && (
                 <StatusChip variant="success" icon={CircleCheck}>
                   Selesai
                 </StatusChip>
               )}
+              {reasons.includes('visit') && (
+                <StatusChip variant="info" icon={CalendarClock}>
+                  Jadwal kunjungan
+                </StatusChip>
+              )}
               {outlet.unpaid > 0 && (
-                <StatusChip variant="warning" icon={Wallet}>
-                  Belum bayar {formatCurrencyCompact(outlet.unpaid)}
+                <StatusChip variant={reasons.includes('bill') ? 'danger' : 'warning'} icon={Wallet}>
+                  {reasons.includes('bill') ? 'Tagih' : 'Belum bayar'} {formatCurrencyCompact(outlet.unpaid)}
                 </StatusChip>
               )}
               {nearExpiry > 0 && (
@@ -184,18 +252,39 @@ function OutletRow({ outlet, done }: { outlet: PackageOutlet; done: boolean }) {
         {/* Opens the visit: the chevron makes the whole card read as a button */}
         <ChevronRight className="size-6 shrink-0 self-center text-leaf-700" aria-hidden />
       </Link>
-      {outlet.whatsapp_number && (
-        <a
-          href={whatsappLink(outlet.whatsapp_number)}
-          target="_blank"
-          rel="noreferrer"
-          className="my-3 mr-3 grid size-12 shrink-0 place-items-center self-start rounded-md border border-leaf-600 bg-leaf-50 text-leaf-800 active:bg-leaf-200"
-          aria-label={`WhatsApp ${outlet.name}`}
-        >
-          <MessageCircle className="size-6" aria-hidden />
-        </a>
-      )}
+      <span className="my-3 mr-3 flex flex-col gap-2 self-start">
+        <DirectionsLink outlet={outlet} compact />
+        {outlet.whatsapp_number && (
+          <a
+            href={whatsappLink(outlet.whatsapp_number)}
+            target="_blank"
+            rel="noreferrer"
+            className="grid size-12 shrink-0 place-items-center rounded-md border border-leaf-600 bg-leaf-50 text-leaf-800 active:bg-leaf-200"
+            aria-label={`WhatsApp ${outlet.name}`}
+          >
+            <MessageCircle className="size-6" aria-hidden />
+          </a>
+        )}
+      </span>
     </li>
+  )
+}
+
+/** Top of "Tugas hari ini": how many outlets are left and how many are done, in plain words. */
+function TaskSummary({ todo, done }: { todo: number; done: number }) {
+  return (
+    <div className="flex flex-col gap-1 rounded-lg border border-border bg-card p-4 shadow-card">
+      <h1 className="text-xl font-bold tracking-tight">Tugas hari ini</h1>
+      <p className="text-muted-foreground">
+        {todo > 0 ? `${todo} outlet perlu didatangi` : 'Tidak ada outlet yang perlu didatangi'}
+        {done > 0 && ` · ${done} sudah dikunjungi hari ini`}
+      </p>
+      {todo > 0 && (
+        <p className="text-sm text-muted-foreground">
+          Alasannya ada di tiap outlet: jadwal kunjungan, tagihan jatuh tempo, atau barang dekat kedaluwarsa.
+        </p>
+      )}
+    </div>
   )
 }
 
@@ -227,6 +316,33 @@ function initials(name: string): string {
   const words = name.split(/\s+/).filter((w) => w && !SHOP_WORDS.has(w.toLowerCase()))
   const picked = (words.length > 0 ? words : name.split(/\s+/)).slice(0, 2)
   return picked.map((w) => w[0]?.toUpperCase() ?? '').join('')
+}
+
+function ViewButton({
+  active,
+  onClick,
+  icon: Icon,
+  children,
+}: {
+  active: boolean
+  onClick: () => void
+  icon: LucideIcon
+  children: React.ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn(
+        'flex h-11 items-center justify-center gap-2 rounded-md text-base',
+        active ? 'bg-leaf-700 font-semibold text-white' : 'text-foreground active:bg-accent',
+      )}
+    >
+      <Icon className="size-5" aria-hidden />
+      {children}
+    </button>
+  )
 }
 
 function FilterChip({

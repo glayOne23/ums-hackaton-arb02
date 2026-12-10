@@ -15,6 +15,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as OfficeRouteRouteImport } from './routes/office/route'
 import { Route as FieldIndexRouteImport } from './routes/field/index'
 import { Route as FieldExpiryCheckRouteImport } from './routes/field/expiry-check'
+import { Route as FieldHistoryRouteImport } from './routes/field/history'
 import { Route as FieldProposeRouteImport } from './routes/field/propose'
 import { Route as FieldRequestRouteImport } from './routes/field/request'
 import { Route as FieldTodayRouteImport } from './routes/field/today'
@@ -86,6 +87,11 @@ const FieldIndexRoute = FieldIndexRouteImport.update({
 const FieldExpiryCheckRoute = FieldExpiryCheckRouteImport.update({
   id: '/expiry-check',
   path: '/expiry-check',
+  getParentRoute: () => FieldRouteRoute,
+} as any)
+const FieldHistoryRoute = FieldHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
   getParentRoute: () => FieldRouteRoute,
 } as any)
 const FieldProposeRoute = FieldProposeRouteImport.update({
@@ -318,6 +324,7 @@ export interface FileRoutesByFullPath {
   '/office': typeof OfficeRouteRouteWithChildren
   '/login': typeof LoginRoute
   '/field/expiry-check': typeof FieldExpiryCheckRoute
+  '/field/history': typeof FieldHistoryRoute
   '/field/propose': typeof FieldProposeRoute
   '/field/request': typeof FieldRequestRoute
   '/field/today': typeof FieldTodayRoute
@@ -366,6 +373,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/field/expiry-check': typeof FieldExpiryCheckRoute
+  '/field/history': typeof FieldHistoryRoute
   '/field/propose': typeof FieldProposeRoute
   '/field/request': typeof FieldRequestRoute
   '/field/today': typeof FieldTodayRoute
@@ -417,6 +425,7 @@ export interface FileRoutesById {
   '/office': typeof OfficeRouteRouteWithChildren
   '/login': typeof LoginRoute
   '/field/expiry-check': typeof FieldExpiryCheckRoute
+  '/field/history': typeof FieldHistoryRoute
   '/field/propose': typeof FieldProposeRoute
   '/field/request': typeof FieldRequestRoute
   '/field/today': typeof FieldTodayRoute
@@ -469,6 +478,7 @@ export interface FileRouteTypes {
     | '/office'
     | '/login'
     | '/field/expiry-check'
+    | '/field/history'
     | '/field/propose'
     | '/field/request'
     | '/field/today'
@@ -517,6 +527,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/field/expiry-check'
+    | '/field/history'
     | '/field/propose'
     | '/field/request'
     | '/field/today'
@@ -567,6 +578,7 @@ export interface FileRouteTypes {
     | '/office'
     | '/login'
     | '/field/expiry-check'
+    | '/field/history'
     | '/field/propose'
     | '/field/request'
     | '/field/today'
@@ -661,6 +673,13 @@ declare module '@tanstack/react-router' {
       path: '/expiry-check'
       fullPath: '/field/expiry-check'
       preLoaderRoute: typeof FieldExpiryCheckRouteImport
+      parentRoute: typeof FieldRouteRoute
+    }
+    '/field/history': {
+      id: '/field/history'
+      path: '/history'
+      fullPath: '/field/history'
+      preLoaderRoute: typeof FieldHistoryRouteImport
       parentRoute: typeof FieldRouteRoute
     }
     '/field/propose': {
@@ -962,6 +981,7 @@ declare module '@tanstack/react-router' {
 
 interface FieldRouteRouteChildren {
   FieldExpiryCheckRoute: typeof FieldExpiryCheckRoute
+  FieldHistoryRoute: typeof FieldHistoryRoute
   FieldProposeRoute: typeof FieldProposeRoute
   FieldRequestRoute: typeof FieldRequestRoute
   FieldTodayRoute: typeof FieldTodayRoute
@@ -974,6 +994,7 @@ interface FieldRouteRouteChildren {
 
 const FieldRouteRouteChildren: FieldRouteRouteChildren = {
   FieldExpiryCheckRoute: FieldExpiryCheckRoute,
+  FieldHistoryRoute: FieldHistoryRoute,
   FieldProposeRoute: FieldProposeRoute,
   FieldRequestRoute: FieldRequestRoute,
   FieldTodayRoute: FieldTodayRoute,

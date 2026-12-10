@@ -1,12 +1,12 @@
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
-import { CircleCheck, CloudOff, TriangleAlert } from 'lucide-react'
+import { ChevronRight, CircleCheck, CloudOff, TriangleAlert } from 'lucide-react'
 import { StatusChip } from '@/components/common/StatusChip'
 import { formatCurrency, formatDate, formatTime } from '@/lib/format'
 import { useReceipts, useWorkPackage } from '../api'
-import { isDue } from '../calc'
+import { todayTasks } from '../calc'
 
-/** M6 top (KS-13): outlets visited today against the plan, and money carried. */
+/** M6 top (KS-13): outlets visited today, outlets still on today's task list, and money carried. */
 export function TodaySummary() {
   const pkg = useWorkPackage()
   const receipts = useReceipts() ?? []
@@ -15,19 +15,27 @@ export function TodaySummary() {
   const todays = receipts.filter((r) => new Date(r.created_at).toDateString() === today)
 
   if (!pkg.data) return null
-  const visited = new Set(pkg.data.today.visited_outlet_ids)
-  const planned = pkg.data.outlets.filter((o) => visited.has(o.id) || isDue(o)).length
+  // The same count as "Tugas hari ini" on the outlet list
+  const { reasons, visited } = todayTasks(pkg.data)
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2 rounded-lg border border-border bg-card shadow-card p-4">
         <h1 className="text-xl font-bold tracking-tight">Hari ini · {formatDate(now)}</h1>
         <p className="flex justify-between text-lg">
-          <span>Dikunjungi</span>
-          <span className="font-semibold tabular-nums">
-            {visited.size} / rencana {planned}
-          </span>
+          <span>Sudah dikunjungi</span>
+          <span className="font-semibold tabular-nums">{visited.size} outlet</span>
         </p>
+        <Link
+          to="/field"
+          className="-mx-2 flex items-center justify-between gap-2 rounded-md px-2 py-1 text-lg active:bg-accent"
+        >
+          <span>Tugas tersisa</span>
+          <span className="flex items-center gap-1 font-semibold tabular-nums">
+            {reasons.size === 0 ? 'Selesai' : `${reasons.size} outlet`}
+            <ChevronRight className="size-5 text-leaf-700" aria-hidden />
+          </span>
+        </Link>
         <p className="flex justify-between text-lg">
           <span>Uang dibawa (tunai)</span>
           <span className="font-semibold tabular-nums">{formatCurrency(pkg.data.today.cash)}</span>
