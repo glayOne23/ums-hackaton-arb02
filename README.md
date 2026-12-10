@@ -316,6 +316,19 @@ Dibuat otomatis oleh `--seed` (data fiktif, hanya di luar produksi). Kata sandi 
 
 Layar sales paling enak dicoba dengan mode HP di browser: tekan `F12`, lalu `Ctrl+Shift+M`.
 
+Data contoh berupa riwayat ±80 hari yang berakhir hari ini (`SampleScenarioSeeder`), sehingga setiap layar punya isi:
+
+- satu produk dengan beberapa batch/ED di bawaan sales dan di rak outlet;
+- tagihan lewat jatuh tempo dan yang segera jatuh tempo;
+- setoran yang pas dan yang kurang;
+- permintaan, opname, koreksi, potongan, dan pembatalan dalam status menunggu, disetujui, dan ditolak;
+- retur kedaluwarsa, rusak, dan layak jual;
+- nota "Perlu dicek";
+- usulan outlet;
+- outlet nonaktif dan outlet di Tempat Sampah.
+
+Tanggal mengikuti hari seeding. Jadi, untuk demo, jalankan ulang `migrate:fresh --seed` di hari yang sama.
+
 ### Pemeriksaan sebelum membuka Pull Request
 
 Sama dengan CI ([09 · Konvensi Kerja Tim](docs/pengembangan/09_Konvensi_Kerja_Tim.md) §5). Di Cara A, awali dengan `docker compose exec backend` atau `docker compose exec frontend`.

@@ -14,6 +14,8 @@ use App\Modules\Product\Models\Product;
 use App\Modules\Sales\Actions\RecordTransaction;
 use App\Modules\Sales\Models\Transaction;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
@@ -21,7 +23,8 @@ use Illuminate\Support\Str;
  * every consignment outlet gets goods on its shelf (as an Excel import of
  * the starting consignment would, IE-01), and some had a visit weeks ago that
  * is still unpaid, so "Outlet saya" shows days since the last visit and
- * unpaid amounts. Runs after SampleInventorySeeder; skipped when visits exist.
+ * unpaid amounts (now overdue). Runs after SampleInventorySeeder; skipped
+ * when visits exist. Shelves are stocked 73 days ago, visits 42–66 days ago.
  */
 class SampleSalesSeeder extends Seeder
 {
@@ -46,7 +49,22 @@ class SampleSalesSeeder extends Seeder
             ->orderBy('code')
             ->get();
 
+        $realNow = Carbon::now();
+        try {
+            $this->shelves($outlets, $products, $locations, $allocate, $move, $record, $warehouseAdmin, $realNow);
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
+    /**
+     * @param  Collection<int, Outlet>  $outlets
+     * @param  Collection<string, string>  $products
+     */
+    private function shelves($outlets, $products, StockLocations $locations, AllocateStock $allocate, RecordStockMovement $move, RecordTransaction $record, User $warehouseAdmin, Carbon $realNow): void
+    {
         foreach ($outlets as $index => $outlet) {
+            Carbon::setTestNow($realNow->copy()->subDays(73)->setTime(9, $index));
             $shelf = $locations->forOutlet($outlet);
             foreach (self::SHELF[$index % count(self::SHELF)] as $code) {
                 $product = Product::query()->findOrFail($products[$code]);
@@ -61,11 +79,13 @@ class SampleSalesSeeder extends Seeder
             if ($sales === null || $index % 2 === 1) {
                 continue;
             }
+            $visitAt = $realNow->copy()->subDays(42 + $index * 3)->setTime(10, 0);
+            Carbon::setTestNow($visitAt);
             $record->handle([
                 'client_uuid' => (string) Str::uuid(),
                 'type' => 'consignment_visit',
                 'outlet_id' => $outlet->id,
-                'transacted_at' => now()->subDays(12 + $index * 7)->setTime(10, 0)->toIso8601String(),
+                'transacted_at' => $visitAt->toIso8601String(),
                 'items' => array_map(fn (string $code) => [
                     'product_id' => $products[$code],
                     'remaining_qty' => 3 + $index % 3,

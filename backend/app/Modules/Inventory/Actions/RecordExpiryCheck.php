@@ -190,7 +190,9 @@ final class RecordExpiryCheck
         $start = Carbon::createFromFormat('Y-m-d', "{$month}-01")->startOfDay();
         $inMonth = fn () => Batch::query()
             ->where('product_id', $product->id)
-            ->whereBetween('expiry_date', [$start->toDateString(), $start->copy()->endOfMonth()->toDateString()]);
+            // Half-open range: also right where dates are stored with a time (SQLite in tests)
+            ->where('expiry_date', '>=', $start->toDateString())
+            ->where('expiry_date', '<', $start->copy()->addMonthNoOverflow()->toDateString());
 
         foreach ([$location, ...$donors] as $place) {
             $batch = $inMonth()
