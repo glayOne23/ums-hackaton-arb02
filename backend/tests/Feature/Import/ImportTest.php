@@ -282,3 +282,25 @@ it('joins a similar row to the existing outlet with [Gabung], and undoing the se
         ->and($sari->whatsapp_number)->toBeNull()
         ->and($sari->activeAssignments()->count())->toBe(0);
 });
+
+it('imports the outlet point from a "Titik lokasi" column, and explains one it cannot read (OT-08)', function () {
+    $file = xlsx([
+        ['Nama outlet', 'Jenis', 'Kabupaten', 'Kecamatan', 'Cara jual', 'Koordinat'],
+        ['Toko Bertitik', 'Apotek', 'Klaten', 'Gading', 'titip', '-7,7055, 110,6062'],
+        ['Toko Tanpa Titik', 'Apotek', 'Klaten', 'Gading', 'titip', ''],
+        ['Toko Salah Titik', 'Apotek', 'Klaten', 'Gading', 'titip', 'dekat pasar'],
+    ]);
+
+    $response = preview($this->admin, 'outlets', $file)->assertOk()
+        ->assertJsonPath('counts.ready', 2)
+        ->assertJsonPath('counts.error', 1);
+    expect(implode(' ', $response->json('rows.2.problems')))->toContain('Titik lokasi "dekat pasar" tidak dikenali');
+
+    $this->actingAs($this->admin)->postJson('/api/v1/imports/outlets', ['token' => $response->json('token')])->assertCreated();
+
+    $placed = Outlet::query()->where('name', 'Toko Bertitik')->firstOrFail();
+    expect($placed->latitude)->toBe(-7.7055)
+        ->and($placed->longitude)->toBe(110.6062)
+        ->and($placed->location_source)->toBe('import')
+        ->and(Outlet::query()->where('name', 'Toko Tanpa Titik')->value('latitude'))->toBeNull();
+});

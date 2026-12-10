@@ -35,6 +35,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('assignees', [OutletAssignmentController::class, 'assignees'])->middleware('can:outlet.manage');
         // OT-04: outlets per sales and outlets without sales, for the list filter
         Route::get('sales-summary', [OutletController::class, 'salesSummary'])->middleware('can:outlet.view_all');
+        // OT-08: outlets on the map (sales see only theirs)
+        Route::get('map', [OutletController::class, 'map'])->middleware('can:outlet.view');
 
         Route::get('/', [OutletController::class, 'index'])->middleware('can:outlet.view');
         Route::post('/', [OutletController::class, 'store'])->middleware('can:outlet.manage');

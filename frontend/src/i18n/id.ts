@@ -26,6 +26,7 @@ export const id = {
       dashboard: 'Ringkasan',
       reports: 'Laporan',
       outlets: 'Outlet',
+      outletMap: 'Peta outlet',
       visits: 'Kunjungan',
       billing: 'Tagihan',
       products: 'Produk',

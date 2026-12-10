@@ -31,6 +31,14 @@ class OutletResource extends JsonResource
                 'label' => $this->sale_mode->label(),
             ],
             'visit_cycle_days' => $this->visit_cycle_days,
+            // OT-08: null when the point is not set yet
+            'location' => $this->latitude !== null && $this->longitude !== null ? [
+                'latitude' => $this->latitude,
+                'longitude' => $this->longitude,
+                'source' => $this->location_source,
+                'accuracy_m' => $this->location_accuracy_m,
+                'updated_at' => $this->location_updated_at,
+            ] : null,
             'is_active' => $this->is_active,
             // FP-06: the admin's extra fields, by key ({} when none)
             'custom_fields' => (object) ($this->custom_fields ?? []),

@@ -74,6 +74,13 @@ class OutletProposalController extends Controller
             'address' => $o->address,
             'whatsapp_number' => $o->whatsapp_number,
             'sale_mode' => ['value' => $o->sale_mode->value, 'label' => $o->sale_mode->label()],
+            // OT-08: the point the sales took on site, if any
+            'location' => $o->latitude !== null && $o->longitude !== null ? [
+                'latitude' => $o->latitude,
+                'longitude' => $o->longitude,
+                'source' => $o->location_source,
+                'accuracy_m' => $o->location_accuracy_m,
+            ] : null,
             // pending | rejected | approved
             'status' => $o->proposal_status ?? 'approved',
             'note' => $o->proposal_note,

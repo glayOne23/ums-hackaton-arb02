@@ -7,6 +7,7 @@ import type {
   Assignee,
   Outlet,
   OutletFilters,
+  OutletMapData,
   OutletOverview,
   OutletProposal,
   OutletSalesSummary,
@@ -45,6 +46,16 @@ export function useOutletSalesSummary(filters: OutletFilters, enabled: boolean) 
       api<{ data: OutletSalesSummary }>(`/outlets/sales-summary${query({ ...rest })}`, { signal }).then((r) => r.data),
     placeholderData: (previous) => previous,
     enabled,
+  })
+}
+
+/** OT-08: outlets with a point for the map, and those still without one. */
+export function useOutletMap(filters: Omit<OutletFilters, 'page'>) {
+  return useQuery({
+    queryKey: [...outletKeys.all, 'map', filters] as const,
+    queryFn: ({ signal }) =>
+      api<{ data: OutletMapData }>(`/outlets/map${query({ ...filters })}`, { signal }).then((r) => r.data),
+    placeholderData: (previous) => previous,
   })
 }
 

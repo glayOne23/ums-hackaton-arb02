@@ -13,6 +13,7 @@ const valid = {
   visit_cycle_days: '',
   is_active: true,
   custom_fields: {},
+  location: null,
 }
 
 describe('outlet form', () => {

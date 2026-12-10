@@ -1,3 +1,4 @@
+import type { LocationSource } from '@/lib/geo'
 import type { CustomFieldValues } from '@/features/setting/types'
 
 /** Shapes returned by the Outlet API (backend: App\Modules\Outlet\Http\Resources). */
@@ -38,6 +39,8 @@ export interface Outlet {
   sale_mode: { value: SaleModeValue; label: string }
   visit_cycle_days: number | null
   is_active: boolean
+  /** OT-08: null until a point is set */
+  location: OutletLocation | null
   sales?: SalesRef[]
   assignments?: Assignment[]
   created_at: string
@@ -45,6 +48,39 @@ export interface Outlet {
   /** Filled only for outlets in the trash (status=deleted) */
   deleted_at: string | null
   deleted_by?: SalesRef | null
+}
+
+export interface OutletLocation {
+  latitude: number
+  longitude: number
+  source: LocationSource | null
+  /** GPS only */
+  accuracy_m: number | null
+  updated_at?: string | null
+}
+
+/** OT-08: one marker on the outlet map (GET /outlets/map). */
+export interface MapOutlet {
+  id: string
+  code: string
+  name: string
+  latitude: number
+  longitude: number
+  sale_mode: SaleModeValue
+  outlet_type: string | null
+  region: string | null
+  district: string
+  address: string | null
+  is_active: boolean
+  sales: string[]
+}
+
+export interface OutletMapData {
+  outlets: MapOutlet[]
+  without_location: {
+    count: number
+    items: { id: string; code: string; name: string; district: string; region: string | null }[]
+  }
 }
 
 export interface Assignee {
@@ -136,6 +172,8 @@ export interface OutletProposal {
   address: string | null
   whatsapp_number: string | null
   sale_mode: { value: SaleModeValue; label: string }
+  /** OT-08: the point the sales took on site */
+  location: OutletLocation | null
   status: 'pending' | 'approved' | 'rejected'
   note: string | null
   proposed_by: string | null

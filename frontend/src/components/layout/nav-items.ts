@@ -4,6 +4,7 @@ import {
   FileUp,
   LayoutDashboard,
   LifeBuoy,
+  MapPinned,
   Wallet,
   type LucideIcon,
   Package,
@@ -22,6 +23,7 @@ export interface NavItem {
   to:
     | '/office'
     | '/office/outlets'
+    | '/office/outlet-map'
     | '/office/reports'
     | '/office/visits'
     | '/office/billing'
@@ -79,6 +81,13 @@ const ITEMS: NavItem[] = [
     group: 'sales',
     permissions: ['outlet.view'],
     badges: ['outlets.proposals'],
+  },
+  {
+    to: '/office/outlet-map',
+    label: t('nav.items.outletMap'),
+    icon: MapPinned,
+    group: 'sales',
+    permissions: ['outlet.view_all'],
   },
   {
     to: '/office/visits',

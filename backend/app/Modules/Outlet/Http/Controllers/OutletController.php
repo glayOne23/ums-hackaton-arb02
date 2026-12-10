@@ -10,6 +10,7 @@ use App\Modules\Outlet\Actions\RestoreOutlet;
 use App\Modules\Outlet\Actions\SaveOutlet;
 use App\Modules\Outlet\Http\Requests\SaveOutletRequest;
 use App\Modules\Outlet\Http\Resources\OutletResource;
+use App\Modules\Outlet\Models\Assignment;
 use App\Modules\Outlet\Models\Outlet;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -30,6 +31,11 @@ class OutletController extends Controller
     private const SORTABLE = ['name', 'code', 'district', 'created_at'];
 
     private const MAX_PER_PAGE = 500;
+
+    /** Markers on the outlet map; far more than CV Arba'in has, but keeps one request bounded. */
+    private const MAP_LIMIT = 5000;
+
+    private const MISSING_LIMIT = 200;
 
     /**
      * W3 outlet list / M1 my outlets. Filters: search, region_id, outlet_type_id,
@@ -62,6 +68,61 @@ class OutletController extends Controller
         $perPage = min(max($request->integer('per_page', 25), 1), self::MAX_PER_PAGE);
 
         return OutletResource::collection($query->paginate($perPage)->withQueryString());
+    }
+
+    /**
+     * OT-08 outlet map: every visible outlet with a point, in one go (no pages),
+     * with only what a marker and its popup need, plus the outlets that still
+     * have no point so the office can complete them. Same filters as the list.
+     */
+    public function map(Request $request): JsonResponse
+    {
+        $status = $request->string('status', 'active')->toString();
+        $status = $status === 'deleted' ? 'active' : $status;
+
+        $query = $this->applyFilters($this->visibleOutlets($request->user()), $request, $status);
+        $sales = $request->string('sales_user_id')->toString();
+        $query->when($sales === self::NO_SALES, fn (Builder $q) => $q->whereDoesntHave('activeAssignments'))
+            ->when(ctype_digit($sales), fn (Builder $q) => $q->assignedTo((int) $sales));
+
+        $placed = (clone $query)->whereNotNull('latitude')->whereNotNull('longitude');
+        $missing = (clone $query)->where(fn (Builder $q) => $q->whereNull('latitude')->orWhereNull('longitude'));
+
+        $outlets = $placed
+            ->with(['outletType:id,name', 'region:id,name', 'activeAssignments.salesUser:id,name'])
+            ->orderBy('name')
+            ->limit(self::MAP_LIMIT)
+            ->get()
+            ->map(fn (Outlet $o) => [
+                'id' => $o->id,
+                'code' => $o->code,
+                'name' => $o->name,
+                'latitude' => $o->latitude,
+                'longitude' => $o->longitude,
+                'sale_mode' => $o->sale_mode->value,
+                'outlet_type' => $o->outletType?->name,
+                'region' => $o->region?->name,
+                'district' => $o->district,
+                'address' => $o->address,
+                'is_active' => $o->is_active,
+                'sales' => $o->activeAssignments->map(fn (Assignment $a) => $a->salesUser->name)->values(),
+            ]);
+
+        return response()->json(['data' => [
+            'outlets' => $outlets,
+            'without_location' => [
+                'count' => (clone $missing)->count(),
+                'items' => $missing->with('region:id,name')->orderBy('name')->limit(self::MISSING_LIMIT)
+                    ->get(['id', 'code', 'name', 'district', 'region_id'])
+                    ->map(fn (Outlet $o) => [
+                        'id' => $o->id,
+                        'code' => $o->code,
+                        'name' => $o->name,
+                        'district' => $o->district,
+                        'region' => $o->region?->name,
+                    ]),
+            ],
+        ]]);
     }
 
     /** W2 outlet profile. Sales can only open outlets assigned to them. */

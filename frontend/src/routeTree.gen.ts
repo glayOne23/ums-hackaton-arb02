@@ -22,6 +22,7 @@ import { Route as OfficeIndexRouteImport } from './routes/office/index'
 import { Route as OfficeCorrectionsRouteImport } from './routes/office/corrections'
 import { Route as OfficeImportsRouteImport } from './routes/office/imports'
 import { Route as OfficeMenuRouteImport } from './routes/office/menu'
+import { Route as OfficeOutletMapRouteImport } from './routes/office/outlet-map'
 import { Route as OfficePriceListRouteImport } from './routes/office/price-list'
 import { Route as OfficeSettingsRouteImport } from './routes/office/settings'
 import { Route as FieldFixTransactionIdRouteImport } from './routes/field/fix/$transactionId'
@@ -120,6 +121,11 @@ const OfficeImportsRoute = OfficeImportsRouteImport.update({
 const OfficeMenuRoute = OfficeMenuRouteImport.update({
   id: '/menu',
   path: '/menu',
+  getParentRoute: () => OfficeRouteRoute,
+} as any)
+const OfficeOutletMapRoute = OfficeOutletMapRouteImport.update({
+  id: '/outlet-map',
+  path: '/outlet-map',
   getParentRoute: () => OfficeRouteRoute,
 } as any)
 const OfficePriceListRoute = OfficePriceListRouteImport.update({
@@ -318,6 +324,7 @@ export interface FileRoutesByFullPath {
   '/office/corrections': typeof OfficeCorrectionsRoute
   '/office/imports': typeof OfficeImportsRoute
   '/office/menu': typeof OfficeMenuRoute
+  '/office/outlet-map': typeof OfficeOutletMapRoute
   '/office/price-list': typeof OfficePriceListRoute
   '/office/settings': typeof OfficeSettingsRoute
   '/field/': typeof FieldIndexRoute
@@ -365,6 +372,7 @@ export interface FileRoutesByTo {
   '/office/corrections': typeof OfficeCorrectionsRoute
   '/office/imports': typeof OfficeImportsRoute
   '/office/menu': typeof OfficeMenuRoute
+  '/office/outlet-map': typeof OfficeOutletMapRoute
   '/office/price-list': typeof OfficePriceListRoute
   '/office/settings': typeof OfficeSettingsRoute
   '/field': typeof FieldIndexRoute
@@ -415,6 +423,7 @@ export interface FileRoutesById {
   '/office/corrections': typeof OfficeCorrectionsRoute
   '/office/imports': typeof OfficeImportsRoute
   '/office/menu': typeof OfficeMenuRoute
+  '/office/outlet-map': typeof OfficeOutletMapRoute
   '/office/price-list': typeof OfficePriceListRoute
   '/office/settings': typeof OfficeSettingsRoute
   '/field/': typeof FieldIndexRoute
@@ -466,6 +475,7 @@ export interface FileRouteTypes {
     | '/office/corrections'
     | '/office/imports'
     | '/office/menu'
+    | '/office/outlet-map'
     | '/office/price-list'
     | '/office/settings'
     | '/field/'
@@ -513,6 +523,7 @@ export interface FileRouteTypes {
     | '/office/corrections'
     | '/office/imports'
     | '/office/menu'
+    | '/office/outlet-map'
     | '/office/price-list'
     | '/office/settings'
     | '/field'
@@ -562,6 +573,7 @@ export interface FileRouteTypes {
     | '/office/corrections'
     | '/office/imports'
     | '/office/menu'
+    | '/office/outlet-map'
     | '/office/price-list'
     | '/office/settings'
     | '/field/'
@@ -698,6 +710,13 @@ declare module '@tanstack/react-router' {
       path: '/menu'
       fullPath: '/office/menu'
       preLoaderRoute: typeof OfficeMenuRouteImport
+      parentRoute: typeof OfficeRouteRoute
+    }
+    '/office/outlet-map': {
+      id: '/office/outlet-map'
+      path: '/outlet-map'
+      fullPath: '/office/outlet-map'
+      preLoaderRoute: typeof OfficeOutletMapRouteImport
       parentRoute: typeof OfficeRouteRoute
     }
     '/office/price-list': {
@@ -973,6 +992,7 @@ interface OfficeRouteRouteChildren {
   OfficeCorrectionsRoute: typeof OfficeCorrectionsRoute
   OfficeImportsRoute: typeof OfficeImportsRoute
   OfficeMenuRoute: typeof OfficeMenuRoute
+  OfficeOutletMapRoute: typeof OfficeOutletMapRoute
   OfficePriceListRoute: typeof OfficePriceListRoute
   OfficeSettingsRoute: typeof OfficeSettingsRoute
   OfficeIndexRoute: typeof OfficeIndexRoute
@@ -1010,6 +1030,7 @@ const OfficeRouteRouteChildren: OfficeRouteRouteChildren = {
   OfficeCorrectionsRoute: OfficeCorrectionsRoute,
   OfficeImportsRoute: OfficeImportsRoute,
   OfficeMenuRoute: OfficeMenuRoute,
+  OfficeOutletMapRoute: OfficeOutletMapRoute,
   OfficePriceListRoute: OfficePriceListRoute,
   OfficeSettingsRoute: OfficeSettingsRoute,
   OfficeIndexRoute: OfficeIndexRoute,

@@ -12,6 +12,7 @@ import { useOutlet } from '../api'
 import type { Outlet } from '../types'
 import { AssignmentEditor } from './AssignmentEditor'
 import { DeleteOutletButton } from './DeleteOutletButton'
+import { OutletLocationCard } from './OutletLocationCard'
 import { OutletOverviewPanel } from './OutletOverviewPanel'
 import { HistoryPanel } from '@/features/correction/components/HistoryPanel'
 import { MergeDuplicateButton } from '@/features/correction/components/MergeDuplicateButton'
@@ -102,6 +103,8 @@ function ProfileContent({ outlet }: { outlet: Outlet }) {
         <Info label="Sales penanggung jawab" value={outlet.sales?.map((s) => s.name).join(', ') || 'Belum ada'} />
         <CustomFieldList entity="outlet" values={outlet.custom_fields} />
       </section>
+
+      <OutletLocationCard outlet={outlet} />
 
       <section className="flex flex-col gap-4 rounded-lg border border-border bg-card shadow-card p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">

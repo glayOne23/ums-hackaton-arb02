@@ -14,6 +14,7 @@ import { useOutletTypes, useProposeOutlet, useRegions, useSaveOutlet } from '../
 import { type OutletFormInput, outletFormSchema } from '../schemas'
 import { type Outlet, type OutletProposal, SALE_MODES } from '../types'
 import { SimilarOutletsNotice } from './SimilarOutletsNotice'
+import { LocationPicker } from '@/components/common/map/LocationPicker'
 import { CustomFieldInputs } from '@/features/setting/components/CustomFields'
 import { customFieldDefaults } from '@/features/setting/custom-fields'
 
@@ -42,7 +43,24 @@ function defaults(outlet?: Outlet): OutletFormInput {
     visit_cycle_days: outlet?.visit_cycle_days?.toString() ?? '',
     is_active: outlet?.is_active ?? true,
     custom_fields: customFieldDefaults(outlet?.custom_fields),
+    location: outlet?.location
+      ? {
+          latitude: outlet.location.latitude,
+          longitude: outlet.location.longitude,
+          source: outlet.location.source ?? 'manual',
+          accuracy_m: outlet.location.accuracy_m,
+        }
+      : null,
   }
+}
+
+/** Server field names of the point (SaveOutletRequest) → the one form field */
+const LOCATION_FIELDS = ['latitude', 'longitude', 'location_source', 'location_accuracy_m']
+
+function formField(field: string): keyof OutletFormInput | null {
+  if (LOCATION_FIELDS.includes(field)) return 'location'
+  if (field in defaults() || field.startsWith('custom_fields.')) return field as keyof OutletFormInput
+  return null
 }
 
 /** OT-01 add/change outlet. Labels above fields, errors say how to fix (UI guide §7.5). */
@@ -54,12 +72,14 @@ export function OutletForm({ outlet, onSaved, onCancel, onProposed }: Props) {
   const proposing = onProposed !== undefined
   const save = proposing ? propose : saveOutlet
   const [note, setNote] = useState('')
+  const [locationDraftInvalid, setLocationDraftInvalid] = useState(false)
   const {
     register,
     handleSubmit,
     control,
     setValue,
     setError,
+    clearErrors,
     formState: { errors },
   } = useForm<OutletFormInput>({
     resolver: zodResolver(outletFormSchema),
@@ -71,36 +91,25 @@ export function OutletForm({ outlet, onSaved, onCancel, onProposed }: Props) {
     // Show server validation messages under their own fields
     if (error instanceof ApiError) {
       for (const [field, messages] of Object.entries(error.fieldErrors)) {
-        if (field in defaults() || field.startsWith('custom_fields.'))
-          setError(field as keyof OutletFormInput, {
-            message: messages[0],
-          })
+        const target = formField(field)
+        if (target) setError(target, { message: messages[0] })
       }
     }
   }
 
-  const submit = handleSubmit((input) =>
-    proposing
-      ? propose.mutate({ ...input, note }, { onSuccess: onProposed, onError })
-      : saveOutlet.mutate(input, {
-          onSuccess: onSaved,
-          onError: (error) => {
-            // Show server validation messages under their own fields
-            if (error instanceof ApiError) {
-              for (const [field, messages] of Object.entries(error.fieldErrors)) {
-                if (field in input || field.startsWith('custom_fields.'))
-                  setError(field as keyof OutletFormInput, {
-                    message: messages[0],
-                  })
-              }
-            }
-          },
-        }),
-  )
+  const submit = handleSubmit((input) => {
+    // Typed coordinates that cannot be read yet: say so instead of saving without them
+    if (locationDraftInvalid) {
+      document.getElementById('location-latitude')?.focus()
+      return
+    }
+    if (proposing) propose.mutate({ ...input, note }, { onSuccess: onProposed, onError })
+    else saveOutlet.mutate(input, { onSuccess: onSaved, onError })
+  })
 
-  const [name, regionId, district, saleMode, isActive] = useWatch({
+  const [name, regionId, district, saleMode, isActive, location] = useWatch({
     control,
-    name: ['name', 'region_id', 'district', 'sale_mode', 'is_active'],
+    name: ['name', 'region_id', 'district', 'sale_mode', 'is_active', 'location'],
   })
   const hasFieldErrors = save.error instanceof ApiError && Object.keys(save.error.fieldErrors).length > 0
   const formError = save.error && !hasFieldErrors ? save.error.message : null
@@ -179,6 +188,25 @@ export function OutletForm({ outlet, onSaved, onCancel, onProposed }: Props) {
         <Textarea {...field('address')} rows={3} {...register('address')} />
         <FieldError id="address-error" message={errors.address?.message} />
       </div>
+
+      {/* OT-08: where the outlet is, for the outlet map and directions */}
+      <fieldset className="flex min-w-0 flex-col gap-2">
+        <legend className="mb-1 text-base font-medium">Titik lokasi</legend>
+        <p className="text-sm text-muted-foreground">
+          {proposing
+            ? 'Saat di toko, tekan "Pakai lokasi saya" supaya kantor tahu letak outlet ini.'
+            : 'Tidak wajib. Dipakai untuk Peta outlet dan petunjuk arah ke toko.'}
+        </p>
+        <LocationPicker
+          value={location}
+          onChange={(next) => {
+            setValue('location', next, { shouldDirty: true })
+            clearErrors('location')
+          }}
+          onDraftInvalid={setLocationDraftInvalid}
+          error={errors.location?.message}
+        />
+      </fieldset>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="flex flex-col gap-2">

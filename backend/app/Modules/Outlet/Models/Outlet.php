@@ -26,6 +26,11 @@ use Illuminate\Support\Carbon;
  * @property int|null $visit_cycle_days
  * @property bool $is_active
  * @property array<string, mixed>|null $custom_fields
+ * @property float|null $latitude
+ * @property float|null $longitude
+ * @property string|null $location_source map | gps | manual | import (OT-08)
+ * @property int|null $location_accuracy_m
+ * @property Carbon|null $location_updated_at
  * @property Carbon|null $deleted_at
  * @property string|null $merged_into_id the outlet/product this duplicate was merged into (KR-08)
  * @property string|null $proposal_status null = a real outlet; pending | rejected = a sales' proposal (OT-05)
@@ -39,6 +44,7 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'name', 'outlet_type_id', 'region_id', 'district', 'address',
     'whatsapp_number', 'sale_mode', 'visit_cycle_days', 'is_active', 'custom_fields',
+    'latitude', 'longitude', 'location_source', 'location_accuracy_m',
 ])]
 class Outlet extends Model
 {
@@ -69,6 +75,10 @@ class Outlet extends Model
             'visit_cycle_days' => 'integer',
             'is_active' => 'boolean',
             'custom_fields' => 'array',
+            'latitude' => 'float',
+            'longitude' => 'float',
+            'location_accuracy_m' => 'integer',
+            'location_updated_at' => 'datetime',
             'proposed_by' => 'integer',
             'proposal_decided_by' => 'integer',
             'proposal_decided_at' => 'datetime',

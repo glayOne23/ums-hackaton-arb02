@@ -1,11 +1,12 @@
 import { Link } from '@tanstack/react-router'
-import { Check, CircleAlert, Lightbulb, X } from 'lucide-react'
+import { Check, CircleAlert, ExternalLink, Lightbulb, MapPin, X } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/common/ConfirmDialog'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { formatDate } from '@/lib/format'
+import { googleMapsLink, inIndonesia, LOCATION_SOURCE_LABELS } from '@/lib/geo'
 import { usePermission } from '@/stores/session'
 import { useDecideProposal, useOutletProposals } from '../api'
 import type { OutletProposal } from '../types'
@@ -61,6 +62,27 @@ function ProposalCard({ proposal: p }: { proposal: OutletProposal }) {
           Diusulkan {p.proposed_by} · {formatDate(new Date(p.created_at))}
         </p>
         {p.note && <p className="wrap-break-word">Catatan sales: {p.note}</p>}
+        {p.location ? (
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            <span className="flex items-center gap-1.5">
+              <MapPin className="size-4 text-leaf-700" aria-hidden />
+              Titik lokasi: {p.location.source ? LOCATION_SOURCE_LABELS[p.location.source] : 'ada'}
+              {p.location.accuracy_m !== null && ` ±${p.location.accuracy_m} m`}
+              {!inIndonesia(p.location) && ' (di luar Indonesia, periksa lagi)'}
+            </span>
+            <a
+              href={googleMapsLink(p.location)}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-1 text-link underline-offset-2 hover:underline"
+            >
+              Lihat di Google Maps
+              <ExternalLink className="size-3.5" aria-hidden />
+            </a>
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">Belum ada titik lokasi.</p>
+        )}
       </div>
       {p.similar.length > 0 && (
         <div className="flex flex-col gap-1 rounded-md bg-warning-soft px-3 py-2 text-warning-text" role="note">

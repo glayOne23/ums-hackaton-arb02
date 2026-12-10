@@ -45,6 +45,7 @@ Kolom bertanda **wajib** harus terisi. Beberapa judul kolom lama juga dikenali (
 | Cara jual | ya | Titip jual | Titip jual, Beli langsung, atau Tempo |
 | Sales | | sales1 | Username atau nama sales |
 | Siklus kunjungan (hari) | | 30 | Kosongkan untuk ikut Pengaturan |
+| Titik lokasi | | -7.5559, 110.8317 | Garis lintang, garis bujur. Bisa disalin dari Google Maps; kosongkan bila belum tahu |
 
 ### Produk
 

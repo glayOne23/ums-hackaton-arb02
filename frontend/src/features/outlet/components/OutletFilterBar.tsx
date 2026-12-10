@@ -13,10 +13,12 @@ import { type OutletFilters, type OutletStatusFilter, SALE_MODES, type SaleModeV
 interface Props {
   filters: OutletFilters
   onChange: (next: OutletFilters) => void
+  /** The outlet map has no trash */
+  hideDeleted?: boolean
 }
 
 /** Search + filters above the outlet table. Every change goes back to page 1. */
-export function OutletFilterBar({ filters, onChange }: Props) {
+export function OutletFilterBar({ filters, onChange, hideDeleted }: Props) {
   const canManage = usePermission('outlet.manage')
   // Sales only see their own outlets, so the sales filter is for the office
   const canViewAll = usePermission('outlet.view_all')
@@ -161,7 +163,7 @@ export function OutletFilterBar({ filters, onChange }: Props) {
             <option value="active">Aktif</option>
             <option value="inactive">Nonaktif</option>
             <option value="all">Semua</option>
-            {canManage && <option value="deleted">Terhapus</option>}
+            {canManage && !hideDeleted && <option value="deleted">Terhapus</option>}
           </NativeSelect>
         </div>
       </div>

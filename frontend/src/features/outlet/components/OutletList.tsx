@@ -29,11 +29,11 @@ export function OutletList({ filters, onFiltersChange }: Props) {
   const outlets = useOutlets({ ...filters, per_page: PER_PAGE })
   const hasFilters = Boolean(
     filters.search ||
-      filters.region_id ||
-      filters.outlet_type_id ||
-      filters.sale_mode ||
-      filters.sales_user_id ||
-      filters.status,
+    filters.region_id ||
+    filters.outlet_type_id ||
+    filters.sale_mode ||
+    filters.sales_user_id ||
+    filters.status,
   )
   const meta = outlets.data?.meta
 

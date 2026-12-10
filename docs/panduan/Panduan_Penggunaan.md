@@ -112,6 +112,8 @@ SIGAP mencatat ED setiap barang sampai ke rak outlet. Supaya catatannya tetap be
 
 **Outlet saya → Usulkan outlet**. Isi data toko, lalu kirim (butuh sinyal). Outlet bisa dikunjungi setelah dicek admin kantor. Statusnya terlihat di **Usulan saya**.
 
+Saat berada di toko, tekan **Pakai lokasi saya (GPS)** di bagian **Titik lokasi** supaya kantor tahu letak outlet. Izinkan akses lokasi bila browser bertanya. Bila muncul "Akurasi GPS rendah", geser pin ke posisi toko atau coba lagi di luar ruangan.
+
 ### Setor uang
 
 Serahkan uang tunai ke Admin Kantor. Admin menandai **Uang diterima** di SIGAP; bila jumlahnya kurang, selisihnya dicatat.
@@ -129,6 +131,17 @@ Menu samping (laptop) atau **Lainnya** (HP) dikelompokkan: **Pantauan**, **Penju
 - **Usulan dari sales** muncul di atas daftar outlet: **Terima** atau **Tolak** dengan alasan.
 - **Stok standar** (opsional) diisi di profil outlet. Bila diisi, saran isi ulang mengikuti angka itu.
 - **Ekspor Excel:** tombol di kanan atas daftar.
+- **Titik lokasi** (tidak wajib) ada di form tambah/ubah outlet. Ada tiga cara: **ketuk peta** untuk meletakkan pin (geser pin untuk memindahkan), **Pakai lokasi saya (GPS)**, atau **ketik garis lintang dan bujur**. Koordinat atau tautan yang disalin dari Google Maps (misalnya `-7.5559, 110.8317`) bisa ditempel langsung ke salah satu kolom. **Hapus titik** mengosongkannya. SIGAP memberi peringatan bila titik berada di luar Indonesia, yang biasanya terjadi karena lintang dan bujur tertukar atau tanda minus terlewat.
+- Profil outlet menampilkan peta kecil, cara titik ditetapkan, serta tombol **Petunjuk arah** dan **Buka di Google Maps**. Setiap perpindahan titik tercatat di **Riwayat perubahan**.
+
+### Peta outlet
+
+**Peta outlet** (menu Penjualan) menampilkan sebaran semua outlet yang sudah punya titik lokasi. Warna titik menunjukkan cara jual: hijau untuk titip jual, biru untuk beli langsung, cokelat untuk tempo, dan abu-abu untuk outlet nonaktif. Saringannya sama dengan daftar outlet, termasuk saringan per sales.
+
+- Ketuk titik untuk melihat nama, alamat, sales, **Buka profil**, dan **Petunjuk arah**.
+- Pilih peta dasar lewat tombol lapisan di kanan atas: **Peta jalan**, **Peta terang**, **Satelit**, **Satelit + nama jalan**, atau **Topografi**. Pilihan ini diingat di perangkat Anda.
+- Outlet yang belum punya titik dirangkum di bagian bawah peta (**Belum punya titik lokasi**), lengkap dengan tombol **Tetapkan titik**.
+- Dari profil outlet, tombol **Lihat di Peta outlet** langsung membuka outlet itu di peta.
 
 Setiap baris tabel punya kolom **Aksi**: **Detail**, **Ubah**, dan **Hapus**. Outlet yang dihapus masuk Tempat Sampah dan bisa dipulihkan.
 
@@ -163,7 +176,7 @@ Aturan kerja yang bisa diubah tanpa programmer. Perubahan berlaku mulai transaks
 
 ### Impor Excel
 
-Lihat [Panduan Migrasi Data](Panduan_Migrasi_Data.md).
+Lihat [Panduan Migrasi Data](Panduan_Migrasi_Data.md). Templat outlet punya kolom opsional **Titik lokasi** yang berisi lintang dan bujur, misalnya `-7.5559, 110.8317`.
 
 ---
 
@@ -209,6 +222,7 @@ Admin kantor membuka menu ini dari profil outlet (tab **Stok titipan → Lihat k
 
 - **Ringkasan:** omzet bulan ini, kunjungan dibanding target, outlet belum dikunjungi, produk ED dekat, dan tagihan belum dibayar. Ketuk angka untuk membuka laporannya.
 - **Akurasi cek ED** (Laporan → Gudang): seberapa sering catatan ED cocok dengan hitungan sales di rak dan di bawaan. Akurasi rendah berarti kebiasaan "ED lama di depan" perlu diingatkan.
+- **Peta outlet:** sebaran outlet per sales, wilayah, dan cara jual (lihat bagian Admin Kantor).
 - **Laporan:** pilih laporan, atur saringan (bulan, sales, kabupaten, jenis outlet), lalu **Excel** atau **Cetak / PDF**.
 - **Persetujuan** (notifikasi lonceng dan menu **Koreksi → Menunggu persetujuan**): potongan baru, penyesuaian opname, koreksi dan pembatalan nota, serta pembatalan pembayaran dan dokumen gudang yang lewat batas waktu. Tekan **Setujui**, atau **Tolak** dengan catatan untuk pengaju.
 
@@ -239,6 +253,8 @@ Prinsipnya: setiap kesalahan bisa diperbaiki sendiri, dan jejaknya tidak pernah 
 | "Tersimpan di HP" tidak kunjung terkirim | Cari sinyal, lalu buka **Hari ini**. Bila ada yang **Gagal kirim**, tekan **Kirim ulang** |
 | Muncul "Versi baru SIGAP tersedia" | Tekan **Muat ulang** |
 | Outlet baru tidak muncul di HP | Buka SIGAP selagi ada sinyal agar daftar terbaru dimuat |
+| "Izin lokasi ditolak" saat menekan Pakai lokasi saya | Izinkan lokasi untuk situs SIGAP di pengaturan browser (ikon gembok di samping alamat), lalu coba lagi. Bisa juga ketuk peta untuk meletakkan pin |
+| Peta abu-abu tanpa gambar | Peta dasar butuh sinyal. GPS dan isian koordinat tetap bisa dipakai |
 | Lupa kata sandi | Minta Admin Kantor menggantinya (**Pengguna → Kata sandi**) |
 | "Terlalu banyak percobaan" saat masuk | Tunggu satu menit, lalu coba lagi |
 | Butuh bantuan lain | **Bantuan → WhatsApp admin** |

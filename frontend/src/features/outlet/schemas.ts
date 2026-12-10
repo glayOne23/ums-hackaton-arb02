@@ -32,14 +32,27 @@ export const outletFormSchema = z.object({
   is_active: z.boolean(),
   /** FP-06: the admin's extra fields, by key, as typed */
   custom_fields: z.record(z.string(), z.string()),
+  /** OT-08: the outlet's point, or null when not set (the picker only gives valid points) */
+  location: z
+    .object({
+      latitude: z.number().min(-90).max(90),
+      longitude: z.number().min(-180).max(180),
+      source: z.enum(['map', 'gps', 'manual', 'import']),
+      accuracy_m: z.number().nullable(),
+    })
+    .nullable(),
 })
 
 export type OutletFormInput = z.infer<typeof outletFormSchema>
 
 /** Form values → API body (empty optional fields become null). */
-export function toOutletPayload(input: OutletFormInput) {
+export function toOutletPayload({ location, ...input }: OutletFormInput) {
   return {
     ...input,
+    latitude: location?.latitude ?? null,
+    longitude: location?.longitude ?? null,
+    location_source: location?.source ?? null,
+    location_accuracy_m: location?.accuracy_m ?? null,
     address: input.address || null,
     whatsapp_number: input.whatsapp_number || null,
     visit_cycle_days: input.visit_cycle_days === '' ? null : Number(input.visit_cycle_days),

@@ -18,6 +18,7 @@ use App\Modules\Outlet\Models\Assignment;
 use App\Modules\Outlet\Models\Outlet;
 use App\Modules\Outlet\Models\OutletType;
 use App\Modules\Outlet\Models\Region;
+use App\Modules\Outlet\Support\Coordinates;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -66,6 +67,7 @@ final class OutletImport extends ImportType
             new Column('sale_mode', 'Cara jual', true, 'Titip jual', 'Titip jual, Beli langsung, atau Tempo', ['cara bayar', 'jenis jual']),
             new Column('sales', 'Sales', false, 'sales1', 'Username atau nama sales', ['nama sales', 'username sales']),
             new Column('visit_cycle_days', 'Siklus kunjungan (hari)', false, '30', 'Kosongkan untuk ikut Pengaturan', ['siklus', 'siklus kunjungan']),
+            new Column('location', 'Titik lokasi', false, '-7.5559, 110.8317', 'Lintang, bujur. Bisa disalin dari Google Maps', ['koordinat', 'lokasi', 'titik', 'lat long', 'latlong', 'gps']),
         ];
     }
 
@@ -138,6 +140,15 @@ final class OutletImport extends ImportType
                 }
             }
 
+            $point = null;
+            $pointText = Cell::text($v['location'] ?? null);
+            if ($pointText !== '') {
+                $point = Coordinates::parse($pointText);
+                if ($point === null) {
+                    $result->problem("Titik lokasi \"{$pointText}\" tidak dikenali. Tulis lintang, bujur seperti -7.5559, 110.8317.");
+                }
+            }
+
             $salesUser = null;
             $salesText = Cell::text($v['sales'] ?? null);
             if ($salesText !== '') {
@@ -177,6 +188,9 @@ final class OutletImport extends ImportType
                     'whatsapp_number' => $phone !== '' ? $phone : null,
                     'sale_mode' => $mode?->value,
                     'visit_cycle_days' => $cycle,
+                    'latitude' => $point[0] ?? null,
+                    'longitude' => $point[1] ?? null,
+                    'location_source' => $point ? 'import' : null,
                     'sales_user_id' => $salesUser?->id,
                 ];
             }
@@ -207,7 +221,10 @@ final class OutletImport extends ImportType
     }
 
     /** Fields a merged row may fill when the existing outlet has them empty */
-    private const FILLABLE = ['address' => 'Alamat', 'whatsapp_number' => 'WhatsApp', 'visit_cycle_days' => 'Siklus kunjungan (hari)'];
+    private const FILLABLE = [
+        'address' => 'Alamat', 'whatsapp_number' => 'WhatsApp', 'visit_cycle_days' => 'Siklus kunjungan (hari)',
+        'latitude' => 'Garis lintang', 'longitude' => 'Garis bujur',
+    ];
 
     public function merge(array $rows, ImportBatch $batch, User $actor): array
     {
@@ -227,6 +244,9 @@ final class OutletImport extends ImportType
                     $filled[$field] = $data[$field];
                     $changes[] = "{$label}: (kosong) → {$data[$field]}";
                 }
+            }
+            if (isset($filled['latitude'])) {
+                $outlet->forceFill(['location_source' => 'import', 'location_accuracy_m' => null, 'location_updated_at' => now()]);
             }
             if ($filled !== []) {
                 $outlet->forceFill(['updated_by' => $actor->id])->save();
@@ -272,6 +292,10 @@ final class OutletImport extends ImportType
                     $outlet->{$field} = null;
                     $changes[] = self::FILLABLE[$field].": {$value} → (kosong)";
                 }
+            }
+            if ($outlet->latitude === null || $outlet->longitude === null) {
+                // Half a point is no point
+                $outlet->forceFill(['latitude' => null, 'longitude' => null, 'location_source' => null, 'location_updated_at' => null]);
             }
             if ($changes !== []) {
                 $outlet->forceFill(['updated_by' => $actor->id])->save();
@@ -340,6 +364,7 @@ final class OutletImport extends ImportType
             ->map(fn (Outlet $o) => [
                 $o->name, $o->outletType->name, $o->region->name, $o->district, $o->address, $o->whatsapp_number,
                 $o->sale_mode->label(), $sales[$o->id] ?? '', $o->visit_cycle_days,
+                $o->latitude !== null ? Coordinates::format($o->latitude, $o->longitude) : '',
             ])
             ->all();
     }
