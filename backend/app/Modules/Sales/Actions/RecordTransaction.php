@@ -192,7 +192,7 @@ final class RecordTransaction
         $expiryCutoff = $at->copy()->addMonths(Setting::int('expiry_withdrawal_months'));
 
         $lines = $type === TransactionType::ConsignmentVisit
-            ? $this->consignmentLines($data['items'], $outlet, $outletLocation, $salesLocation, $at, $notes, $strict)
+            ? $this->consignmentLines($data['items'], $outlet, $outletLocation, $salesLocation, $at, $expiryCutoff, $notes, $strict)
             : $this->directSaleLines($data['items'], $outlet, $salesLocation, $at, $notes, $strict);
 
         if ($strict && $lines === []) {
@@ -332,8 +332,9 @@ final class RecordTransaction
     /**
      * SDD §4.1: opening = what the server says is at the outlet; sold =
      * opening − remaining (BR-01); withdrawn ≤ remaining; refill ≤ what the
-     * sales carries (plus what was just withdrawn). Products at the outlet the
-     * phone did not send are recorded unchanged, so every visit is a full count.
+     * sales carries, plus what was just withdrawn that is not near its expiry:
+     * goods pulled for BR-03 never go back on the shelf. Products at the outlet
+     * the phone did not send are recorded unchanged, so every visit is a full count.
      *
      * @param  list<ItemInput>  $items
      * @param  list<string>  $notes
@@ -345,10 +346,13 @@ final class RecordTransaction
         StockLocation $outletLocation,
         StockLocation $salesLocation,
         CarbonInterface $at,
+        CarbonInterface $expiryCutoff,
         array &$notes,
         bool $strict = false,
     ): array {
-        $atOutlet = $this->stock->quantities($outletLocation);
+        $outletStock = $this->stock->summary($outletLocation, $expiryCutoff);
+        $atOutlet = array_map(fn (array $row) => $row['qty'], $outletStock);
+        $cutoffMonth = $expiryCutoff->format('Y-m');
         $carried = $this->stock->quantities($salesLocation);
         $sent = collect($items)->keyBy('product_id');
         $products = $this->products([...array_keys($atOutlet), ...$sent->keys()->all()]);
@@ -389,10 +393,17 @@ final class RecordTransaction
                 $withdrawn = $remaining;
             }
 
+            // The withdrawal takes the nearest expiry first (moveStock), so that much of it is near
+            $near = $byExpiry !== null
+                ? array_sum(array_filter($byExpiry, fn (int $qty, string $month) => $month <= $cutoffMonth, ARRAY_FILTER_USE_BOTH))
+                : (int) ($outletStock[$product->id]['near_expiry_qty'] ?? 0);
+            $withdrawnUsable = $withdrawn - min($withdrawn, $near);
+
             $refill = (int) ($item['refill_qty'] ?? 0);
-            $available = ($carried[$product->id] ?? 0) + $withdrawn;
+            $available = ($carried[$product->id] ?? 0) + $withdrawnUsable;
             if ($refill > $available) {
-                $this->capped($notes, $strict, "Isi ulang {$product->name} ({$refill}) lebih dari stok bawaan sales ({$available})", $available);
+                $nearPulled = $withdrawn > $withdrawnUsable ? ' (barang tarik dekat ED tidak dihitung)' : '';
+                $this->capped($notes, $strict, "Isi ulang {$product->name} ({$refill}) lebih dari stok bawaan sales ({$available}){$nearPulled}", $available);
                 $refill = $available;
             }
 

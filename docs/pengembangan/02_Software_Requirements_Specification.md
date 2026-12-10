@@ -77,7 +77,7 @@ Ada 4 peran bawaan. Hak akses setiap peran bisa dicentang ulang, dan peran baru 
 | KS-02 | **Outlet titip jual**: kolom "sisa di rak" sudah terisi sama dengan titipan; sales hanya mengubah yang berkurang | M |
 | KS-03 | Tombol cepat "Tidak ada yang laku" untuk menyimpan kunjungan tanpa perubahan | M |
 | KS-04 | Laku, nilai tagihan (setelah potongan), dan stok akhir dihitung otomatis | M |
-| KS-05 | Saran isi ulang otomatis = mengembalikan ke jumlah titipan sebelumnya; bila stok standar outlet diisi, dipakai stok standar − sisa; sales bisa mengubah | M |
+| KS-05 | Saran isi ulang otomatis = mengembalikan ke jumlah titipan sebelumnya; bila stok standar outlet diisi, dipakai stok standar − sisa; sales bisa mengubah. Isi ulang paling banyak = bawaan + tarikan yang tidak dekat ED (barang tarik BR-03 tidak kembali ke rak) | M |
 | KS-06 | Produk yang mendekati ED (sesuai Pengaturan) diberi tanda dan langsung disarankan untuk ditarik | M |
 | KS-07 | **Outlet beli langsung / tempo**: sales memilih produk dan jumlah yang dibeli; tagihan dibuat dengan jatuh tempo sesuai Pengaturan | M |
 | KS-08 | Pembayaran: "Dibayar" / "Sebagian" / "Belum"; saran tagih mengikuti batas tagih di Pengaturan | M |

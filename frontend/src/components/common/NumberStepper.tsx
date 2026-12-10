@@ -9,6 +9,8 @@ interface Props {
   /** The starting value; a changed value is highlighted so the user sees what they touched */
   initial?: number
   min?: number
+  /** + is disabled at this value; typing above it is lowered to it */
+  max?: number
 }
 
 /** Tonal green − / +: clearly a button outdoors; grey only when it cannot go lower (disabled). */
@@ -20,10 +22,10 @@ const STEP_BUTTON =
  * UI guide §7.2: − / + of 48 px either side of the number; typing opens the
  * numeric keypad; a changed value gets a light green background and a dot.
  */
-export function NumberStepper({ id, label, value, onChange, initial, min = 0 }: Props) {
+export function NumberStepper({ id, label, value, onChange, initial, min = 0, max }: Props) {
   const changed = initial !== undefined && value !== initial
   const set = (next: number) => {
-    onChange(Math.max(min, next))
+    onChange(Math.max(min, max === undefined ? next : Math.min(max, next)))
     navigator.vibrate?.(10)
   }
 
@@ -53,7 +55,13 @@ export function NumberStepper({ id, label, value, onChange, initial, min = 0 }: 
         />
         {changed && <span className="absolute top-1 right-1 size-2 rounded-full bg-primary" aria-hidden />}
       </span>
-      <button type="button" aria-label={`Tambah ${label}`} onClick={() => set(value + 1)} className={STEP_BUTTON}>
+      <button
+        type="button"
+        aria-label={`Tambah ${label}`}
+        disabled={max !== undefined && value >= max}
+        onClick={() => set(value + 1)}
+        className={STEP_BUTTON}
+      >
         <Plus className="size-6" strokeWidth={2.5} aria-hidden />
       </button>
       <span className="sr-only" aria-live="polite">

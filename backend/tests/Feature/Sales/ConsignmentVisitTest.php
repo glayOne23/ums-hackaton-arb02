@@ -116,6 +116,31 @@ it('accepts stale numbers from the phone but marks them for review (KR-11)', fun
         ->and($transaction->client_payload['items'][0]['opening_qty'])->toBe(6);
 });
 
+it('never refills goods pulled for near expiry, only other withdrawn goods (BR-03, KS-05)', function () {
+    // Not in the bag at all: 2 near expiry and 3 far on the shelf
+    $hutan = Product::factory()->create(['name' => 'Madu Hutan 250', 'selling_price' => 50000]);
+    stockAt($this->atOutlet, $hutan, 'MHT-OLD', now()->addMonths(3)->toDateString(), 2, $this->admin);
+    stockAt($this->atOutlet, $hutan, 'MHT-NEW', now()->addYears(2)->toDateString(), 3, $this->admin);
+
+    // Pulled the 2 near ED, asked to put 2 back: nothing is left to refill with
+    sendVisit($this->sales, $this->outlet, [
+        ['product_id' => $hutan->id, 'opening_qty' => 5, 'remaining_qty' => 5, 'withdrawn_qty' => 2, 'refill_qty' => 2],
+    ])->assertCreated()
+        ->assertJsonPath('data.needs_review', true)
+        ->assertJsonPath('data.items.1.product_name', 'Madu Hutan 250')
+        ->assertJsonPath('data.items.1.refill_qty', 0)
+        ->assertJsonPath('data.items.1.closing_qty', 3);
+    expect(Transaction::query()->firstOrFail()->review_notes)
+        ->toContain('Isi ulang Madu Hutan 250 (2) lebih dari stok bawaan sales (0) (barang tarik dekat ED tidak dihitung); dicatat 0.');
+
+    // Pulling 1 more than the near ones (a far batch): that one may go back
+    sendVisit($this->sales, $this->outlet, [
+        ['product_id' => $hutan->id, 'opening_qty' => 3, 'remaining_qty' => 3, 'withdrawn_qty' => 1, 'refill_qty' => 1],
+    ])->assertCreated()
+        ->assertJsonPath('data.needs_review', false)
+        ->assertJsonPath('data.items.1.refill_qty', 1);
+});
+
 it('only takes visits from a sales with the permission', function () {
     sendVisit($this->admin, $this->outlet, [])->assertForbidden();
 });

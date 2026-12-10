@@ -139,6 +139,7 @@ SIGAP mencatat ED setiap barang sampai ke rak outlet. Supaya catatannya tetap be
 
 - **Isi rak dengan ED lama di depan**, barang baru di belakang. Susun bawaan di tas per ED.
 - Bila kunjungan menampilkan **Cek ED kunjungan ini**, produk bertanda **Cek ED** dihitung per ED: kolom **Sisa di rak per ED** sudah terisi sesuai catatan, jadi **ubah hanya yang berbeda**. Ada ED di rak yang belum tercatat? Tekan **ED lain di rak**.
+- **Isi** hanya dari barang bawaan ("bawa"). Barang yang ditarik karena dekat ED tidak boleh diisi ulang; tarikan lain (bukan dekat ED) boleh, dan tertulis "tarik …" di baris Isi. Bila bawaan habis, tombol + Isi tidak aktif.
 - Saat mengisi ulang, baris **Isi** menyebut ED yang diambil. Bila bawaan punya beberapa ED, pilih yang benar di **Isi diambil dari**.
 - Barang baru dari gudang: di **Hari ini**, tekan **Cocokkan ED** pada permintaan **Sudah keluar** yang terakhir, lalu cocokkan dengan kemasan. **Cek ED bawaan** bisa dipakai kapan saja (butuh sinyal).
 

@@ -51,8 +51,12 @@ export interface LineResult {
   total: number
   /** "Sisa" typed above "titipan" (UX-06): blocks saving until fixed */
   remainingTooHigh: boolean
-  /** More refill than the sales carries */
+  /** More refill than refillAvailable */
   refillTooHigh: boolean
+  /** What may go on the shelf: the bag, plus withdrawn goods that are not near expiry (BR-03 goods never go back) */
+  refillAvailable: number
+  /** Of refillAvailable, the withdrawn goods that are not near expiry */
+  withdrawnReusable: number
   /** Refill suggested by the rules (KS-05) */
   suggestedRefill: number
   suggestedWithdrawal: number
@@ -117,6 +121,9 @@ export function computeLine(line: VisitLine, input: LineInput = {}): LineResult 
   const near = counted && line.cutoffMonth ? nearQty(counted, line.cutoffMonth) : line.nearExpiryQty
   const suggestedWithdrawal = Math.min(near, remaining)
   const withdrawn = Math.min(input.withdrawn ?? suggestedWithdrawal, remaining)
+  // The server withdraws the nearest expiry first, so that much of the withdrawal is near
+  const withdrawnReusable = withdrawn - Math.min(withdrawn, near)
+  const refillAvailable = line.carried + withdrawnReusable
   const level = line.target ?? line.opening
   const suggestedRefill = Math.min(Math.max(0, level - (remaining - withdrawn)), line.carried)
   const refill = input.refill ?? suggestedRefill
@@ -129,7 +136,9 @@ export function computeLine(line: VisitLine, input: LineInput = {}): LineResult 
     closing: remaining - withdrawn + refill,
     total: lineTotal(sold, line.price),
     remainingTooHigh: typed > line.opening,
-    refillTooHigh: refill > line.carried + withdrawn,
+    refillTooHigh: refill > refillAvailable,
+    refillAvailable,
+    withdrawnReusable,
     suggestedRefill,
     suggestedWithdrawal,
     refillMonth: input.refillMonth ?? suggestRefillMonth(line.carriedExpiry ?? [], line.cutoffMonth),

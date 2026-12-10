@@ -195,6 +195,7 @@ function VisitForm({ pkg, outlet }: { pkg: WorkPackage; outlet: PackageOutlet })
                       label={`Isi ${line.name}`}
                       value={otherResults[i].refill}
                       initial={0}
+                      max={Math.max(line.carried, otherResults[i].refill)}
                       onChange={(n) => update(line.productId, { refill: n })}
                     />
                   </StepperRow>
@@ -307,13 +308,15 @@ function ShelfLine({
       {showRefill && (
         <StepperRow
           label="Isi"
-          hint={`bawa ${line.carried}${result.refillMonth && result.refill > 0 ? ` · dari ${expiryLabel(result.refillMonth)}` : ''}`}
+          hint={`bawa ${line.carried}${result.withdrawnReusable > 0 ? ` · tarik ${result.withdrawnReusable}` : ''}${result.refillMonth && result.refill > 0 ? ` · dari ${expiryLabel(result.refillMonth)}` : ''}`}
         >
           <NumberStepper
             id={`refill-${line.productId}`}
             label={`Isi ${line.name}`}
             value={result.refill}
             initial={result.suggestedRefill}
+            // Goods pulled near expiry never go back on the shelf: only the bag and other withdrawn goods
+            max={Math.max(result.refillAvailable, result.refill)}
             onChange={(n) => onChange({ refill: n })}
           />
         </StepperRow>
@@ -336,7 +339,12 @@ function ShelfLine({
           </NativeSelect>
         </label>
       )}
-      {result.refillTooHigh && <LineError>Stok bawaan hanya {line.carried + result.withdrawn}.</LineError>}
+      {result.refillTooHigh && (
+        <LineError>
+          Stok bawaan hanya {result.refillAvailable}
+          {result.withdrawn > result.withdrawnReusable ? '; barang tarik dekat ED tidak boleh diisi ulang' : ''}.
+        </LineError>
+      )}
 
       <p className="text-muted-foreground">Stok akhir {result.closing}</p>
     </li>

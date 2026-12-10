@@ -54,6 +54,19 @@ describe('computeLine (SDD §4.1)', () => {
     expect(computeLine(kurma)).toMatchObject({ withdrawn: 2, refill: 2, closing: 2 })
   })
 
+  it('never counts goods pulled near expiry as refill stock (BR-03)', () => {
+    // Nothing in the bag, the 2 near-expiry pieces pulled: nothing may go back
+    const empty = { ...madu, opening: 2, nearExpiryQty: 2, carried: 0 }
+    expect(computeLine(empty)).toMatchObject({ withdrawn: 2, refill: 0, refillAvailable: 0, withdrawnReusable: 0 })
+    expect(computeLine(empty, { refill: 2 }).refillTooHigh).toBe(true)
+    // Pulling a piece that is not near (here 1 of madu): that one may go back
+    expect(computeLine({ ...madu, carried: 0 }, { withdrawn: 1, refill: 1 })).toMatchObject({
+      refillAvailable: 1,
+      withdrawnReusable: 1,
+      refillTooHigh: false,
+    })
+  })
+
   it('limits the refill to what the sales carries', () => {
     expect(computeLine({ ...madu, carried: 1 }, { remaining: 0 })).toMatchObject({ sold: 4, refill: 1, closing: 1 })
   })
