@@ -5,6 +5,7 @@ use App\Core\Trash\PurgeTrash;
 use App\Models\User;
 use App\Modules\Auth\Permissions;
 use App\Modules\Auth\Roles;
+use App\Modules\Subscription\Actions\CloseUsageMonth;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -57,3 +58,54 @@ Artisan::command('sigap:admin-pertama {username} {phone} {--name=Admin Kantor}',
 
     return 0;
 })->purpose('Buat akun Admin Kantor pertama di server baru');
+
+// Pemakaian langganan: lock last month's usage and bill on the 1st
+Artisan::command('sigap:tutup-pemakaian {bulan? : YYYY-MM, bawaan bulan lalu}', function (CloseUsageMonth $close) {
+    $month = (string) ($this->argument('bulan') ?: now()->subMonthNoOverflow()->format('Y-m'));
+    $row = $close->handle($month);
+    $this->info("Pemakaian {$row->month}: {$row->nota_count} nota, {$row->unit_count} unit, tagihan Rp".number_format($row->amount, 0, ',', '.'));
+})->purpose('Kunci pemakaian dan tagihan langganan sebulan');
+
+Schedule::command('sigap:tutup-pemakaian')->monthlyOn(1, '00:30');
+
+// The developer team's account: sees the usage and sets the tariff. Not visible or
+// editable in the partner's Pengguna screen, so it is made and removed only here.
+Artisan::command('sigap:pengembang {username} {--name=Tim Pengembang} {--sandi-baru} {--cabut}', function (string $username) {
+    $user = User::query()->where('username', $username)->first();
+
+    if ($this->option('cabut')) {
+        if ($user === null || ! $user->is_developer) {
+            $this->error('Akun pengembang itu tidak ada.');
+
+            return 1;
+        }
+        $user->forceFill(['is_developer' => false, 'is_active' => false])->save();
+        $user->tokens()->delete();
+        $this->info("Akses pengembang {$username} dicabut dan akunnya dinonaktifkan.");
+
+        return 0;
+    }
+
+    if ($user !== null && ! $user->is_developer) {
+        $this->error('Username itu dipakai akun mitra. Pilih username lain.');
+
+        return 1;
+    }
+
+    $password = null;
+    if ($user === null) {
+        $password = Str::password(14, symbols: false);
+        $user = new User(['name' => (string) $this->option('name'), 'username' => $username, 'password' => $password, 'is_active' => true]);
+    } elseif ($this->option('sandi-baru')) {
+        $password = Str::password(14, symbols: false);
+        $user->password = $password;
+    }
+    $user->forceFill(['is_developer' => true, 'is_active' => true])->save();
+
+    $this->info("Akun pengembang {$user->username} siap.");
+    if ($password !== null) {
+        $this->line("Kata sandi: {$password}");
+    }
+
+    return 0;
+})->purpose('Buat akun tim pengembang (pemakaian langganan dan tarif)');

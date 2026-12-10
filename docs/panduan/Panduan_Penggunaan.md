@@ -263,6 +263,7 @@ Admin kantor membuka menu ini dari profil outlet (tab **Stok titipan → Lihat k
 - **Akurasi cek ED** (Laporan → Gudang): seberapa sering catatan ED cocok dengan hitungan sales di rak dan di bawaan. Akurasi rendah berarti kebiasaan "ED lama di depan" perlu diingatkan.
 - **Peta outlet:** sebaran outlet per sales, wilayah, dan cara jual (lihat bagian Admin Kantor).
 - **Laporan:** pilih laporan, atur saringan (bulan, sales, kabupaten, jenis outlet), lalu **Excel** atau **Cetak / PDF**.
+- **Langganan:** pemakaian aplikasi bulan ini (jumlah nota dan unit terjual), sisa kuota, dan perkiraan tagihan langganan, beserta riwayat 12 bulan. Angka bulan lalu dikunci setiap tanggal 1, jadi koreksi sesudahnya tidak mengubah tagihan. Tarif diatur oleh tim pengembang sesuai kesepakatan.
 - **Persetujuan** (notifikasi lonceng dan menu **Koreksi → Menunggu persetujuan**): potongan baru, penyesuaian opname, koreksi dan pembatalan nota, serta pembatalan pembayaran dan dokumen gudang yang lewat batas waktu. Tekan **Setujui**, atau **Tolak** dengan catatan untuk pengaju.
 
 ---

@@ -26,6 +26,7 @@ import { Route as OfficeMenuRouteImport } from './routes/office/menu'
 import { Route as OfficeOutletMapRouteImport } from './routes/office/outlet-map'
 import { Route as OfficePriceListRouteImport } from './routes/office/price-list'
 import { Route as OfficeSettingsRouteImport } from './routes/office/settings'
+import { Route as OfficeSubscriptionRouteImport } from './routes/office/subscription'
 import { Route as FieldFixTransactionIdRouteImport } from './routes/field/fix/$transactionId'
 import { Route as FieldReceiptClientUuidRouteImport } from './routes/field/receipt/$clientUuid'
 import { Route as FieldSaleOutletIdRouteImport } from './routes/field/sale/$outletId'
@@ -142,6 +143,11 @@ const OfficePriceListRoute = OfficePriceListRouteImport.update({
 const OfficeSettingsRoute = OfficeSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => OfficeRouteRoute,
+} as any)
+const OfficeSubscriptionRoute = OfficeSubscriptionRouteImport.update({
+  id: '/subscription',
+  path: '/subscription',
   getParentRoute: () => OfficeRouteRoute,
 } as any)
 const FieldFixTransactionIdRoute = FieldFixTransactionIdRouteImport.update({
@@ -334,6 +340,7 @@ export interface FileRoutesByFullPath {
   '/office/outlet-map': typeof OfficeOutletMapRoute
   '/office/price-list': typeof OfficePriceListRoute
   '/office/settings': typeof OfficeSettingsRoute
+  '/office/subscription': typeof OfficeSubscriptionRoute
   '/field/': typeof FieldIndexRoute
   '/office/': typeof OfficeIndexRoute
   '/field/fix/$transactionId': typeof FieldFixTransactionIdRoute
@@ -383,6 +390,7 @@ export interface FileRoutesByTo {
   '/office/outlet-map': typeof OfficeOutletMapRoute
   '/office/price-list': typeof OfficePriceListRoute
   '/office/settings': typeof OfficeSettingsRoute
+  '/office/subscription': typeof OfficeSubscriptionRoute
   '/field': typeof FieldIndexRoute
   '/office': typeof OfficeIndexRoute
   '/field/fix/$transactionId': typeof FieldFixTransactionIdRoute
@@ -435,6 +443,7 @@ export interface FileRoutesById {
   '/office/outlet-map': typeof OfficeOutletMapRoute
   '/office/price-list': typeof OfficePriceListRoute
   '/office/settings': typeof OfficeSettingsRoute
+  '/office/subscription': typeof OfficeSubscriptionRoute
   '/field/': typeof FieldIndexRoute
   '/office/': typeof OfficeIndexRoute
   '/field/fix/$transactionId': typeof FieldFixTransactionIdRoute
@@ -488,6 +497,7 @@ export interface FileRouteTypes {
     | '/office/outlet-map'
     | '/office/price-list'
     | '/office/settings'
+    | '/office/subscription'
     | '/field/'
     | '/office/'
     | '/field/fix/$transactionId'
@@ -537,6 +547,7 @@ export interface FileRouteTypes {
     | '/office/outlet-map'
     | '/office/price-list'
     | '/office/settings'
+    | '/office/subscription'
     | '/field'
     | '/office'
     | '/field/fix/$transactionId'
@@ -588,6 +599,7 @@ export interface FileRouteTypes {
     | '/office/outlet-map'
     | '/office/price-list'
     | '/office/settings'
+    | '/office/subscription'
     | '/field/'
     | '/office/'
     | '/field/fix/$transactionId'
@@ -750,6 +762,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/office/settings'
       preLoaderRoute: typeof OfficeSettingsRouteImport
+      parentRoute: typeof OfficeRouteRoute
+    }
+    '/office/subscription': {
+      id: '/office/subscription'
+      path: '/subscription'
+      fullPath: '/office/subscription'
+      preLoaderRoute: typeof OfficeSubscriptionRouteImport
       parentRoute: typeof OfficeRouteRoute
     }
     '/field/fix/$transactionId': {
@@ -1016,6 +1035,7 @@ interface OfficeRouteRouteChildren {
   OfficeOutletMapRoute: typeof OfficeOutletMapRoute
   OfficePriceListRoute: typeof OfficePriceListRoute
   OfficeSettingsRoute: typeof OfficeSettingsRoute
+  OfficeSubscriptionRoute: typeof OfficeSubscriptionRoute
   OfficeIndexRoute: typeof OfficeIndexRoute
   OfficeBillingRemittancesRoute: typeof OfficeBillingRemittancesRoute
   OfficeDiscountsNewRoute: typeof OfficeDiscountsNewRoute
@@ -1054,6 +1074,7 @@ const OfficeRouteRouteChildren: OfficeRouteRouteChildren = {
   OfficeOutletMapRoute: OfficeOutletMapRoute,
   OfficePriceListRoute: OfficePriceListRoute,
   OfficeSettingsRoute: OfficeSettingsRoute,
+  OfficeSubscriptionRoute: OfficeSubscriptionRoute,
   OfficeIndexRoute: OfficeIndexRoute,
   OfficeBillingRemittancesRoute: OfficeBillingRemittancesRoute,
   OfficeDiscountsNewRoute: OfficeDiscountsNewRoute,

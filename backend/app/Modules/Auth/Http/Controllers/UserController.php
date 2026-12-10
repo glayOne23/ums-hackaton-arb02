@@ -21,6 +21,8 @@ class UserController extends Controller
         $status = $request->query('status', 'all');
 
         $users = User::query()
+            // The developer team's accounts are not the partner's to manage
+            ->where('is_developer', false)
             ->with('roles')
             ->when($search !== '', fn ($query) => $query->where(fn ($q) => $q
                 ->where('name', 'like', "%{$search}%")
@@ -45,6 +47,7 @@ class UserController extends Controller
 
     public function update(Request $request, User $user, SaveUser $save): JsonResponse
     {
+        abort_if($user->is_developer, 404);
         $user = $save->handle($user, $request->except('password'), $this->actor($request));
 
         return response()->json(['data' => $this->present($user, $request)]);
@@ -52,6 +55,7 @@ class UserController extends Controller
 
     public function resetPassword(Request $request, User $user, ResetPassword $reset): JsonResponse
     {
+        abort_if($user->is_developer, 404);
         $reset->handle($user, (string) $request->input('password', ''), $this->actor($request));
 
         return response()->json(['message' => "Kata sandi {$user->name} sudah diganti."]);

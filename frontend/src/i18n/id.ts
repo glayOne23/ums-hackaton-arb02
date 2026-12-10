@@ -37,6 +37,7 @@ export const id = {
       imports: 'Impor Excel',
       users: 'Pengguna',
       settings: 'Pengaturan',
+      subscription: 'Langganan',
     },
   },
   connection: {

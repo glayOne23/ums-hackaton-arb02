@@ -32,7 +32,11 @@ class UserResource extends JsonResource
             'roles' => $roles,
             // UI labels, so the frontend never keeps its own copy of the role names
             'role_labels' => $roleModels->map(fn (Role $role) => $role->displayName())->values(),
-            'permissions' => $this->getAllPermissions()->pluck('name')->sort()->values(),
+            // The developer team's rights are no permissions (the partner cannot grant them), listed here for the menu
+            'permissions' => $this->getAllPermissions()->pluck('name')
+                ->when($this->is_developer, fn ($names) => $names->merge(['subscription.view', 'subscription.manage']))
+                ->unique()->sort()->values(),
+            'is_developer' => $this->is_developer,
             // FP-07: flags on for this user; the PWA hides what is not on yet
             'features' => Flags::activeFor($this->resource),
             // The frontend uses this to open the right area after signing in.

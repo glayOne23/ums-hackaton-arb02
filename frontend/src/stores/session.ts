@@ -16,6 +16,8 @@ export interface User {
   /** FP-07: features rolled out to this user. Missing in sessions saved before flags existed */
   features?: string[]
   area: Area
+  /** The developer team (Langganan, tariff); missing in sessions saved before it existed */
+  is_developer?: boolean
 }
 
 interface SessionState {

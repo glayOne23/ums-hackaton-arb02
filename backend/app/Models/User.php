@@ -22,6 +22,7 @@ use Spatie\Permission\Traits\HasRoles;
  * Sanctum, and spatie/laravel-permission defaults; its logic lives in Modules/Auth.
  *
  * @property bool $is_active
+ * @property bool $is_developer The developer team: sees and bills the subscription; set only from the server (sigap:pengembang)
  * @property Carbon|null $last_login_at
  * @property-read Collection<int, Role> $roles
  */
@@ -43,6 +44,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
             'is_active' => 'boolean',
+            'is_developer' => 'boolean',
             'password' => 'hashed',
         ];
     }

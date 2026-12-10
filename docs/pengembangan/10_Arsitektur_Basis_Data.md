@@ -23,6 +23,7 @@ Dokumen ini adalah **sumber kebenaran untuk nama tabel dan kolom**. Dokumen 04 d
 | `inv_` | Gudang dan stok: lokasi, batch, saldo, mutasi, dokumen gudang | `Inventory` | `inventory` | `inventory` |
 | `sls_` | Kunjungan titip jual dan penjualan langsung | `Sales` | `sales` | `sales` |
 | `bil_` | Tagihan, pembayaran, setoran | `Billing` | `billing` | `billing` |
+| `sub_` | Langganan aplikasi ke mitra: tarif dan pemakaian per bulan (ADR 0004) | `Subscription` | `subscription` | `subscription` |
 | `rpt_` | Dicadangkan untuk tabel rekap laporan bila nanti dibutuhkan. Laporan sekarang dihitung langsung dari tabel transaksi, tagihan, dan stok (`Report\Reports\*`) tanpa tabel sendiri | `Report` | `report` | `report` |
 | `mfg_` | Maklon (fase 4, dokumen 06) | `Manufacturing` | `manufacturing` | `manufacturing` |
 
@@ -99,7 +100,7 @@ Kolom **Status**: **ada** = sudah ada migrasinya; **MVP** = dibuat untuk purwaru
 
 | Tabel | Kolom penting | Status |
 | --- | --- | --- |
-| `auth_users` | `name`, `username` (unik, 3–50 karakter huruf/angka/`.`/`_`, wajib ada huruf agar tidak tertukar dengan nomor HP; `Login::USERNAME_PATTERN`), `phone` (unik, format `08…`), `email`, `is_active`, `last_login_at`, `password` | ada |
+| `auth_users` | `name`, `username` (unik, 3–50 karakter huruf/angka/`.`/`_`, wajib ada huruf agar tidak tertukar dengan nomor HP; `Login::USERNAME_PATTERN`), `phone` (unik, format `08…`), `email`, `is_active`, `is_developer` (tim pengembang: hanya diatur lewat `sigap:pengembang`, tidak tampil di layar Pengguna mitra; ADR 0004), `last_login_at`, `password` | ada |
 | `auth_personal_access_tokens` | Token Sanctum; satu token = satu perangkat (`name` = nama perangkat). Kolom `last_synced_at` ditambah saat modul sinkron dibuat | ada |
 | `auth_roles`, `auth_permissions` | Peran dan izin (spatie/laravel-permission). `auth_roles` ditambah `label` (nama peran di layar, mis. "Kepala Gudang"), `description` (tugas utama, diisi admin di Peran & izin dan tampil di tabel Peran dan hak akses; peran bawaan mulai dengan `Roles::DESCRIPTIONS`), dan `area` (`field` = layar HP sales, `office` = layar kantor & gudang); model `Auth\Models\Role`. Daftar izin dan pengelompokannya di layar W9 ada di `Auth\Permissions`. Perubahan peran dan pengguna masuk riwayat (`sys_activity_log`, `log_name = access`). Paling sedikit satu pengguna aktif harus tetap punya `user.manage` (`Auth\AccessGuard`) | ada |
 | `auth_model_has_roles`, `auth_model_has_permissions`, `auth_role_has_permissions` | Tabel penghubung spatie | ada |
@@ -180,6 +181,13 @@ Padanan kolom rekap Excel mitra (A-M-R-L-S, dokumen 04 §3.2): A = `opening_qty`
 | `bil_invoices` | `tagihan` | `number` (`TG-yymm-0001`), `type` (`sales`; nanti `mfg_sample`, `mfg_license_dp`, …), `transaction_id` (unik, boleh kosong), `outlet_id`, `sales_user_id` (BR-08), `invoice_date`, `amount`, `paid_amount`, `due_date` (beli langsung: hari transaksi; titip jual: + siklus kunjungan outlet, karena ditagih di kunjungan berikutnya; tempo: + `credit_term_days`), `status` (`unpaid`, `partial`, `paid`, `void`). Dibuat lewat `Billing\Actions\CreateSalesInvoice` saat ada yang laku | ada |
 | `bil_payments` | `pembayaran` | `client_uuid` (unik, boleh kosong: untuk pembayaran terpisah dari HP), `invoice_id`, `transaction_id` (kunjungan tempat uang diterima), `amount`, `method` (`cash`, `transfer`), `paid_at`, `received_by`, `remittance_id`, `status` (`valid`, `void`), `note`, `voided_by`, `voided_at`, `void_reason` (KR-06: dibatalkan dengan alasan lewat `Billing\Actions\VoidPayment`; uang yang sudah disetor tidak bisa dibatalkan). Uang dibagi ke tagihan outlet yang belum lunas, terlama dulu (`Billing\Actions\ApplyOutletPayment`) | ada |
 | `bil_remittances` | `setoran` | `number` (`ST-yymm-0001`), `sales_user_id`, `remittance_date`, `expected_amount` (pembayaran tunai yang diterima sales dan belum disetor), `amount`, `difference` (`amount − expected`, negatif = kurang), `note` (wajib bila ada selisih), `received_by`, `received_at`, `status` (`received`, `discrepancy`). Semua pembayaran tunai yang ikut ditautkan lewat `bil_payments.remittance_id` (`Billing\Actions\ReceiveRemittance`) | ada |
+
+### 5.9a `sub_` — langganan aplikasi (ADR 0004)
+
+| Tabel | Kolom penting | Status |
+| --- | --- | --- |
+| `sub_tariffs` | `effective_month` (unik, `2027-05`: berlaku sampai tarif berikutnya), `basis` (`nota` atau `unit`), `base_fee` (rupiah utuh), `included_qty`, `overage_price`, `note`, `updated_by`. Hanya diubah tim pengembang (`Subscription\Actions\SaveTariff`), mulai bulan berjalan atau sesudahnya | ada |
+| `sub_usage_months` | `month` (unik), `nota_count` (nota berstatus `active`; nota yang dikoreksi dihitung sekali lewat penggantinya, nota batal tidak dihitung), `unit_count` (jumlah `sold_qty` nota itu), salinan tarif bulan itu (`basis`, `base_fee`, `included_qty`, `overage_price`), `billed_qty`, `overage_qty`, `amount`, `closed_at`, `closed_by`. Dibuat oleh `Subscription\Actions\CloseUsageMonth` setiap tanggal 1 untuk bulan sebelumnya; setelah itu tidak berubah | ada |
 
 ### 5.10 `mfg_` — maklon (fase 4)
 

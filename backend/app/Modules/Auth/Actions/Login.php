@@ -32,8 +32,9 @@ final class Login
             ]);
         }
 
-        // Without a role the user has no area or permissions to work with
-        if ($user->roles()->doesntExist()) {
+        // Without a role the user has no area or permissions to work with.
+        // The developer team works without one: it only opens Pemakaian langganan.
+        if (! $user->is_developer && $user->roles()->doesntExist()) {
             throw ValidationException::withMessages([
                 'login' => 'Akun ini belum diberi peran. Hubungi admin kantor.',
             ]);

@@ -1,6 +1,7 @@
 import {
   ChartColumn,
   ClipboardList,
+  CreditCard,
   FileUp,
   LayoutDashboard,
   LifeBuoy,
@@ -35,6 +36,7 @@ export interface NavItem {
     | '/office/imports'
     | '/office/corrections'
     | '/office/users'
+    | '/office/subscription'
   label: string
   icon: LucideIcon
   /** Side-menu section */
@@ -150,6 +152,13 @@ const ITEMS: NavItem[] = [
     icon: Settings,
     group: 'admin',
     permissions: ['setting.manage'],
+  },
+  {
+    to: '/office/subscription',
+    label: t('nav.items.subscription'),
+    icon: CreditCard,
+    group: 'admin',
+    permissions: ['subscription.view'],
   },
 ]
 

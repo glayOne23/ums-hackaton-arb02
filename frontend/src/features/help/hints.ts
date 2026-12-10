@@ -165,6 +165,12 @@ export const HINTS: ScreenHint[] = [
     text: 'Aturan kerja yang bisa diubah tanpa programmer. Perubahan berlaku mulai transaksi berikutnya.',
   },
   {
+    id: 'office-subscription',
+    match: /^\/office\/subscription/,
+    title: 'Langganan',
+    text: 'Pemakaian aplikasi per bulan, dihitung dari jumlah nota dan unit terjual, beserta perkiraan tagihan. Bulan lalu dikunci tiap tanggal 1.',
+  },
+  {
     id: 'office-users',
     match: /^\/office\/users/,
     title: 'Pengguna',

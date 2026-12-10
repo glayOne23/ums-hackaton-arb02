@@ -2,6 +2,8 @@
 
 16 November 2026 · Ren (Antech Async) · Versi online: https://claude.ai/artifact/2FqoDLFpATaJ8x8MYz741z
 
+**Pembaruan 11 Desember 2026:** pemakaian langganan per bulan (LG-01–04) dan aturan isi ulang tanpa barang tarik dekat ED (KS-05).
+
 **Pembaruan 10 Desember 2026:** titik lokasi outlet dan peta sebaran outlet (OT-08); tugas hari ini, petunjuk arah, riwayat, dan peta outlet di HP sales (KS-01, KS-13, KS-15–17). Versi online belum memuat pembaruan ini.
 
 **Versi 2 — analisis ulang.** Lebih sederhana: 4 peran bawaan, persetujuan hanya di 2 tempat, akuntansi dikeluarkan, maklon dirancang terpisah di dokumen 06. Lebih fleksibel: semua aturan bisnis diatur dari menu Pengaturan.
@@ -145,6 +147,15 @@ Setiap laporan bisa difilter per bulan, sales, kabupaten, dan jenis outlet, lalu
 | AK-01 | Masuk dengan nomor HP/username + kata sandi; tetap masuk di HP sampai keluar | M |
 | AK-02 | Admin bisa mereset kata sandi pengguna | M |
 | AK-03 | Riwayat perubahan data penting (siapa, kapan, sebelum/sesudah) | M |
+
+### 3.8a Langganan aplikasi (LG)
+
+| ID | Kebutuhan | Prioritas |
+| --- | --- | --- |
+| LG-01 | Pemakaian per bulan dihitung dua cara sekaligus: jumlah nota berlaku (termasuk kunjungan tanpa laku; nota yang dikoreksi dihitung sekali, nota batal tidak dihitung) dan unit produk terjual | S |
+| LG-02 | Tagihan = biaya pokok + (pemakaian di atas kuota) × harga kelebihan, dengan dasar hitung nota atau unit sesuai tarif bulan itu | S |
+| LG-03 | Bulan yang sudah lewat dikunci setiap tanggal 1; koreksi atau tarif baru tidak mengubah tagihan bulan yang sudah dikunci | S |
+| LG-04 | Pimpinan melihat pemakaian, perkiraan tagihan, dan tarif (menu Langganan). Hanya tim pengembang yang mengatur tarif; akunnya dibuat lewat server dan tidak tampil di layar Pengguna mitra (ADR 0004) | S |
 
 ### 3.9 Impor & ekspor (IE)
 
