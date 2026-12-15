@@ -2,84 +2,84 @@
 
 namespace App\Modules\Subscription;
 
-use App\Modules\Sales\Enums\TransactionStatus;
 use App\Modules\Sales\Models\Transaction;
-use App\Modules\Sales\Models\TransactionItem;
-use App\Modules\Subscription\Models\Tariff;
+use App\Modules\Subscription\Models\Contract;
+use App\Modules\Subscription\Models\UsageLine;
 use App\Modules\Subscription\Models\UsageMonth;
+use App\Modules\Subscription\Rating\RatingEngine;
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 
 /**
- * Usage of the app per month, counted two ways so the business model can
- * switch without losing history:
- * - nota: notas in force (a corrected nota counts once, through its
- *   replacement; a voided one not at all), "nothing sold" visits included
- * - unit: pieces sold on those notas
+ * Usage of the app per month and its bill (doc 13, ADR 0004–0006).
  *
- * Bill = base fee + (usage above the included quantity) × overage price.
+ * A month still running is measured and billed live by the contract in
+ * force; a month over is locked on the 1st (CloseUsageMonth) and read from
+ * what was locked, so later corrections, plans, or contracts never change it.
  *
- * @phpstan-type Bill array{basis: string|null, base_fee: int, included_qty: int, overage_price: int, billed_qty: int, overage_qty: int, amount: int}
- * @phpstan-type MonthUsage array{month: string, nota_count: int, unit_count: int, closed: bool, closed_at: string|null, basis: string|null, base_fee: int, included_qty: int, overage_price: int, billed_qty: int, overage_qty: int, amount: int}
+ * @phpstan-import-type Line from RatingEngine
+ *
+ * @phpstan-type Plan array{id: string|null, code: string|null, version: int|null, name: string}|null
+ * @phpstan-type MonthUsage array{month: string, closed: bool, closed_at: string|null, metrics: array<string, int>, nota_count: int, unit_count: int, plan: Plan, contract_id: string|null, trial: bool, lines: list<Line>, amount: int}
  */
 final class Usage
 {
-    /** @var array<string, string> basis => UI label */
-    public const BASES = [
-        'nota' => 'Jumlah nota',
-        'unit' => 'Unit produk terjual',
-    ];
+    public function __construct(
+        private readonly Metrics $metrics,
+        private readonly RatingEngine $engine,
+    ) {}
 
     public static function currentMonth(): string
     {
         return now()->format('Y-m');
     }
 
-    /** @return array{nota: int, unit: int} */
-    public function counts(string $month): array
+    /** The first month that is not locked yet. */
+    public static function firstOpenMonth(): string
     {
-        $start = Carbon::createFromFormat('!Y-m', $month)->startOfMonth();
-        $notas = Transaction::query()
-            ->where('status', TransactionStatus::Active)
-            ->where('transacted_at', '>=', $start)
-            ->where('transacted_at', '<', $start->copy()->addMonth());
+        $lastClosed = UsageMonth::query()->max('month');
 
-        return [
-            'nota' => (clone $notas)->count(),
-            'unit' => (int) TransactionItem::query()->whereIn('transaction_id', $notas->select('id'))->sum('sold_qty'),
-        ];
-    }
-
-    /** The tariff in force in the month: the latest one starting on or before it. */
-    public function tariffFor(string $month): ?Tariff
-    {
-        return Tariff::query()->where('effective_month', '<=', $month)->orderByDesc('effective_month')->first();
+        return $lastClosed === null
+            ? self::currentMonth()
+            : Carbon::createFromFormat('!Y-m', (string) $lastClosed)->addMonthNoOverflow()->format('Y-m');
     }
 
     /**
-     * @param  array{nota: int, unit: int}  $counts
-     * @return Bill
+     * The month a new nota is billed in: the month it happened, unless that
+     * month is already locked; then the first month after the last locked one.
      */
-    public static function bill(array $counts, ?Tariff $tariff): array
+    public static function monthFor(CarbonInterface|string $at): string
     {
-        if ($tariff === null) {
-            return [
-                'basis' => null, 'base_fee' => 0, 'included_qty' => 0, 'overage_price' => 0,
-                'billed_qty' => 0, 'overage_qty' => 0, 'amount' => 0,
-            ];
-        }
+        $month = Carbon::parse($at)->setTimezone(config('app.timezone'))->format('Y-m');
+        $lastClosed = UsageMonth::query()->max('month');
 
-        $billed = $counts[$tariff->basis] ?? 0;
-        $overage = max(0, $billed - $tariff->included_qty);
+        return $lastClosed === null || $month > $lastClosed ? $month : self::firstOpenMonth();
+    }
 
-        return [
-            'basis' => $tariff->basis,
-            'base_fee' => $tariff->base_fee,
-            'included_qty' => $tariff->included_qty,
-            'overage_price' => $tariff->overage_price,
-            'billed_qty' => $billed,
-            'overage_qty' => $overage,
-            'amount' => $tariff->base_fee + $overage * $tariff->overage_price,
-        ];
+    /**
+     * Every nota billed in the month, whatever its status now (for the
+     * breakdown sheet).
+     *
+     * @return Builder<Transaction>
+     */
+    public function notasOf(string $month): Builder
+    {
+        return Transaction::query()->where('usage_month', $month)->whereNull('import_batch_id');
+    }
+
+    /**
+     * Today's numbers and bill of a month not locked yet.
+     *
+     * @return array{metrics: array<string, int>, contract: Contract|null, lines: list<Line>, amount: int}
+     */
+    public function live(string $month): array
+    {
+        $metrics = $this->metrics->measure($month);
+        $contract = Contract::for($month);
+        $bill = $contract === null ? ['lines' => [], 'total' => 0] : $this->engine->bill($contract, $metrics, $month);
+
+        return ['metrics' => $metrics, 'contract' => $contract, 'lines' => $bill['lines'], 'amount' => $bill['total']];
     }
 
     /**
@@ -89,33 +89,44 @@ final class Usage
      */
     public function month(string $month): array
     {
-        $closed = UsageMonth::query()->where('month', $month)->first();
+        $closed = UsageMonth::query()->with('lines')->where('month', $month)->first();
         if ($closed !== null) {
+            $metrics = $closed->metrics ?? ['nota' => $closed->nota_count, 'unit_laku' => $closed->unit_count];
+
             return [
                 'month' => $month,
-                'nota_count' => $closed->nota_count,
-                'unit_count' => $closed->unit_count,
                 'closed' => true,
                 'closed_at' => $closed->closed_at->toIso8601String(),
-                'basis' => $closed->basis,
-                'base_fee' => $closed->base_fee,
-                'included_qty' => $closed->included_qty,
-                'overage_price' => $closed->overage_price,
-                'billed_qty' => $closed->billed_qty,
-                'overage_qty' => $closed->overage_qty,
+                'metrics' => $metrics,
+                'nota_count' => $closed->nota_count,
+                'unit_count' => $closed->unit_count,
+                'plan' => $closed->plan_name === null ? null : [
+                    'id' => $closed->plan_id, 'code' => null, 'version' => null, 'name' => $closed->plan_name,
+                ],
+                'contract_id' => $closed->contract_id,
+                'trial' => $closed->lines->contains('type', 'credit'),
+                'lines' => $closed->lines->map(fn (UsageLine $line) => $line->only([
+                    'type', 'label', 'metric', 'measured_qty', 'included_qty', 'billed_qty', 'rate', 'amount',
+                ]))->values()->all(),
                 'amount' => $closed->amount,
             ];
         }
 
-        $counts = $this->counts($month);
+        $live = $this->live($month);
+        $plan = $live['contract']?->plan;
 
         return [
             'month' => $month,
-            'nota_count' => $counts['nota'],
-            'unit_count' => $counts['unit'],
             'closed' => false,
             'closed_at' => null,
-            ...self::bill($counts, $this->tariffFor($month)),
+            'metrics' => $live['metrics'],
+            'nota_count' => $live['metrics']['nota'],
+            'unit_count' => $live['metrics']['unit_laku'],
+            'plan' => $plan === null ? null : ['id' => $plan->id, 'code' => $plan->code, 'version' => $plan->version, 'name' => $plan->name],
+            'contract_id' => $live['contract']?->id,
+            'trial' => $live['contract']?->isTrial($month) ?? false,
+            'lines' => $live['lines'],
+            'amount' => $live['amount'],
         ];
     }
 }

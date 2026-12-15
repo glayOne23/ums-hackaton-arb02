@@ -3,10 +3,13 @@
 use App\Modules\Subscription\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
-/* Pemakaian langganan: usage by nota and units, and the tariff (developer team). */
+/* Langganan: usage and bill per month; plans and contracts (developer team). */
 Route::middleware(['auth:sanctum', 'can:subscription.view'])->prefix('subscription')->group(function () {
     Route::get('/', [SubscriptionController::class, 'show']);
-    Route::post('tariffs', [SubscriptionController::class, 'saveTariff'])->middleware('can:subscription.manage');
-    Route::post('months/{month}/close', [SubscriptionController::class, 'close'])->middleware('can:subscription.manage')
-        ->where('month', '\d{4}-\d{2}');
+    Route::get('months/{month}/breakdown', [SubscriptionController::class, 'breakdown'])->where('month', '\d{4}-\d{2}');
+    Route::middleware('can:subscription.manage')->group(function () {
+        Route::post('plans', [SubscriptionController::class, 'savePlan']);
+        Route::post('contracts', [SubscriptionController::class, 'saveContract']);
+        Route::post('months/{month}/close', [SubscriptionController::class, 'close'])->where('month', '\d{4}-\d{2}');
+    });
 });

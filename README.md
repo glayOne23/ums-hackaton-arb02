@@ -373,7 +373,7 @@ docker compose -f infra/docker/compose.yaml run --rm app php artisan webpush:vap
 docker compose -f infra/docker/compose.yaml up -d
 docker compose -f infra/docker/compose.yaml run --rm app php artisan migrate --force --seed
 docker compose -f infra/docker/compose.yaml run --rm app php artisan sigap:admin-pertama <username> <nomor-hp>   # akun admin pertama
-docker compose -f infra/docker/compose.yaml run --rm app php artisan sigap:pengembang <username>   # akun tim pengembang (menu Langganan, atur tarif)
+docker compose -f infra/docker/compose.yaml run --rm app php artisan sigap:pengembang <username>   # akun tim pengembang (menu Langganan: paket dan kontrak)
 ```
 
 Isinya: `web` (Caddy: PWA + HTTPS), `app` (PHP-FPM), `queue`, `scheduler` (backup, Tempat Sampah, notifikasi pagi), dan `db` (MySQL 8.4). Foto, log, dan backup tersimpan di volume `storage`, jadi aman saat image diganti. Untuk versi baru: `git pull`, `build`, `up -d`, lalu `migrate --force`. `--seed` mengisi peran, izin, dan daftar pilihan awal (di produksi tanpa data contoh); `sigap:admin-pertama` mencetak kata sandi awal akun admin. `sigap:pengembang` membuat akun tim pengembang untuk menu Langganan (`--sandi-baru` mengganti kata sandinya, `--cabut` mencabut aksesnya); akun ini tidak tampil di layar Pengguna mitra (ADR 0004). Scheduler mengunci pemakaian bulan lalu setiap tanggal 1 pukul 00.30 (`sigap:tutup-pemakaian`).

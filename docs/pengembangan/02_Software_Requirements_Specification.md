@@ -152,10 +152,11 @@ Setiap laporan bisa difilter per bulan, sales, kabupaten, dan jenis outlet, lalu
 
 | ID | Kebutuhan | Prioritas |
 | --- | --- | --- |
-| LG-01 | Pemakaian per bulan dihitung dua cara sekaligus: jumlah nota berlaku (termasuk kunjungan tanpa laku; nota yang dikoreksi dihitung sekali, nota batal tidak dihitung) dan unit produk terjual | S |
-| LG-02 | Tagihan = biaya pokok + (pemakaian di atas kuota) × harga kelebihan, dengan dasar hitung nota atau unit sesuai tarif bulan itu | S |
-| LG-03 | Bulan yang sudah lewat dikunci setiap tanggal 1; koreksi atau tarif baru tidak mengubah tagihan bulan yang sudah dikunci | S |
-| LG-04 | Pimpinan melihat pemakaian, perkiraan tagihan, dan tarif (menu Langganan). Hanya tim pengembang yang mengatur tarif; akunnya dibuat lewat server dan tidak tampil di layar Pengguna mitra (ADR 0004) | S |
+| LG-01 | Setiap bulan semua metrik pemakaian dicatat, apa pun paketnya: nota berlaku (termasuk kunjungan tanpa laku; nota yang dikoreksi dihitung sekali, nota batal dan nota impor tidak), unit laku, omzet laku, sales aktif, pengguna kantor aktif, outlet aktif, dan gudang. Nota dihitung di bulan tagihnya (ADR 0005) | S |
+| LG-02 | Tagihan dihitung dari paket di kontrak yang berlaku. Paket adalah daftar komponen harga (biaya tetap, per unit di atas kuota, persen dari nilai, biaya sekali, biaya per tahun) dengan tagihan minimal dan batas atas; lima skema bisnis tersedia sebagai paket bawaan (ADR 0006) | S |
+| LG-03 | Bulan yang sudah lewat dikunci setiap tanggal 1, beserta baris tagihannya; koreksi, paket, atau kontrak baru tidak mengubah tagihan bulan yang sudah dikunci | S |
+| LG-04 | Pimpinan melihat pemakaian, tagihan per baris, kontrak, perbandingan paket untuk bulan berjalan, dan bisa mengunduh rincian nota per bulan (menu Langganan). Hanya tim pengembang yang mengatur paket dan kontrak; akunnya dibuat lewat server dan tidak tampil di layar Pengguna mitra (ADR 0004) | S |
+| LG-05 | Kontrak menyimpan versi paket, bulan mulai, uji coba gratis, cara bayar (bulanan atau tahunan di muka), masa kontrak minimal, dan harga khusus per komponen. Bulan uji coba dihitung lalu dibebaskan; biaya sekali ditagih di bulan berbayar pertama | S |
 
 ### 3.9 Impor & ekspor (IE)
 
