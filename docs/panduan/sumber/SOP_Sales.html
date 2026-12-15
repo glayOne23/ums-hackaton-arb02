@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>SOP Sales Lapangan SIGAP</title>
+<!-- Sumber docs/panduan/SOP_Sales.pdf. Buat ulang PDF: lihat docs/panduan/sumber/README.md -->
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  :root { --green: #14532d; --green2: #15803d; --tint: #eef4ec; --amber: #b45309; --amber-tint: #fff7e6; --red: #b91c1c; --red-tint: #fdecec; --ink: #1c2a22; --muted: #57534e; --line: #c9d6cc; }
+  * { box-sizing: border-box; }
+  body { font-family: "Noto Sans", "Carlito", Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.45; margin: 0; }
+  h1 { font-size: 20pt; margin: 0 0 2mm; color: var(--green); }
+  h2 { font-size: 13pt; color: var(--green); margin: 7mm 0 2.5mm; padding-bottom: 1mm; border-bottom: 1.5px solid var(--green2); break-after: avoid; }
+  h3 { font-size: 11pt; margin: 4.5mm 0 1.5mm; color: var(--ink); break-after: avoid; }
+  p { margin: 0 0 2mm; }
+  ol, ul { margin: 0 0 2mm; padding-left: 6mm; }
+  li { margin-bottom: 1mm; }
+  b, strong { font-weight: 700; }
+  .btn { font-weight: 700; color: var(--green); white-space: nowrap; }
+  table { width: 100%; border-collapse: collapse; margin: 1.5mm 0 3mm; break-inside: auto; }
+  tr { break-inside: avoid; }
+  th, td { border: 1px solid var(--line); padding: 1.6mm 2.2mm; text-align: left; vertical-align: top; }
+  th { background: var(--tint); color: var(--green); font-weight: 700; }
+  .meta td:first-child { width: 34%; font-weight: 700; background: var(--tint); }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid var(--green); padding-bottom: 3mm; margin-bottom: 4mm; }
+  .head .kode { text-align: right; font-size: 9pt; color: var(--muted); }
+  .head .kode b { font-size: 12pt; color: var(--green); }
+  .sub { color: var(--muted); font-size: 10.5pt; margin: 0; }
+  .box { border-radius: 2mm; padding: 2.5mm 3.5mm; margin: 2mm 0 3mm; break-inside: avoid; }
+  .box p:last-child, .box ul:last-child, .box ol:last-child { margin-bottom: 0; }
+  .note { background: var(--tint); }
+  .warn { background: var(--amber-tint); border: 1px solid #f1c27d; }
+  .stop { background: var(--red-tint); border: 1px solid #f3b4b4; }
+  .warn .t { color: var(--amber); font-weight: 700; }
+  .stop .t { color: var(--red); font-weight: 700; }
+  .note .t { color: var(--green); font-weight: 700; }
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; margin: 2mm 0 3mm; }
+  .flow div { background: var(--tint); border-radius: 2mm; padding: 2.5mm; break-inside: avoid; }
+  .flow .n { display: inline-block; width: 6mm; height: 6mm; border-radius: 50%; background: var(--green2); color: #fff; text-align: center; font-weight: 700; font-size: 9pt; line-height: 6mm; margin-right: 1.5mm; }
+  .flow b { color: var(--green); }
+  .flow small { display: block; color: var(--muted); font-size: 9pt; margin-top: 1mm; line-height: 1.35; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .two > div { break-inside: avoid; }
+  .sign td { height: 24mm; vertical-align: bottom; text-align: center; color: var(--muted); font-size: 9pt; }
+  .sign th { text-align: center; }
+  .pb { break-before: page; }
+  /* User journey map */
+  .journey { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 2mm 0 1mm; border: 1px solid var(--line); border-radius: 2mm; overflow: hidden; break-inside: avoid; }
+  .journey .stage { border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+  .journey .stage:last-child { border-right: 0; }
+  .journey .top { background: var(--green); color: #fff; padding: 2mm 2.5mm; position: relative; }
+  .journey .stage:not(:last-child) .top::after { content: ""; position: absolute; right: -3.2mm; top: 50%; transform: translateY(-50%); border: 3.2mm solid transparent; border-left-color: var(--green); border-right: 0; z-index: 2; }
+  .journey .time { font-size: 8.5pt; opacity: .85; display: block; }
+  .journey .name { font-size: 11.5pt; font-weight: 700; }
+  .journey .shot { padding: 2.5mm 2.5mm 1mm; background: var(--tint); text-align: center; }
+  .journey .shot img { width: 34mm; height: 52mm; object-fit: cover; object-position: top; border: 1.2mm solid var(--ink); border-radius: 3mm; }
+  .journey .row { padding: 1.8mm 2.5mm; font-size: 9pt; line-height: 1.35; border-top: 1px solid var(--line); }
+  .journey .row .k { display: block; font-size: 7.5pt; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: .6mm; }
+  .journey .row ul { margin: 0; padding-left: 3.6mm; }
+  .journey .row li { margin-bottom: .4mm; }
+  .journey .tip { background: var(--amber-tint); flex: 1; }
+  .journey .who { flex: 0; }
+  .figcap { font-size: 8.5pt; color: var(--muted); text-align: center; margin: 1mm 0 3mm; }
+  /* Phone screenshots next to the steps */
+  .phones { display: flex; gap: 4mm; justify-content: center; margin: 2mm 0 3.5mm; break-inside: avoid; }
+  .phones figure { margin: 0; width: 40mm; text-align: center; }
+  .phones img { width: 100%; border: 1.2mm solid var(--ink); border-radius: 3.5mm; display: block; }
+  .phones figcaption { font-size: 8pt; color: var(--muted); margin-top: 1.2mm; line-height: 1.3; }
+  .phones figcaption b { color: var(--green); }
+  .small { font-size: 9pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="head">
+  <div>
+    <h1>SOP Sales Lapangan</h1>
+    <p class="sub">Standar Operasional Prosedur kunjungan, penjualan, penagihan, dan setoran dengan aplikasi SIGAP</p>
+  </div>
+  <div class="kode"><b>SOP-SLS-01</b><br>Versi 1.0 · 15 Desember 2026</div>
+</div>
+
+<table class="meta">
+  <tr><td>Instansi</td><td>CV Arba'in Jaya Mandiri</td></tr>
+  <tr><td>Berlaku untuk</td><td>Semua sales lapangan yang mengelola outlet titip jual, beli langsung, dan tempo</td></tr>
+  <tr><td>Aplikasi</td><td>SIGAP (dipasang di layar utama HP Android, atau iPhone iOS 16.4+)</td></tr>
+  <tr><td>Rujukan</td><td>Panduan Penggunaan SIGAP (bagian Sales) · menu <span class="btn">Bantuan</span> di aplikasi</td></tr>
+  <tr><td>Disusun oleh</td><td>Tim Antech Async, bersama Admin Kantor</td></tr>
+</table>
+
+<h2>1. Tujuan</h2>
+<p>SOP ini memastikan setiap kunjungan sales tercatat <b>sekali, benar, dan tepat waktu</b> di SIGAP, sehingga stok di gudang, di bawaan sales, dan di rak outlet selalu sesuai; tagihan tertagih; barang mendekati kedaluwarsa (ED) ditarik tepat waktu; dan uang tunai disetor utuh ke kantor.</p>
+
+<h2>2. Ruang lingkup</h2>
+<p>Pekerjaan sales dalam satu hari kerja: persiapan pagi, kunjungan outlet titip jual, penjualan beli langsung dan tempo, penagihan tagihan lama, cek dan penarikan barang ED, permintaan barang ke gudang, usulan outlet baru, serta penutupan hari dan setoran uang. Pencatatan keuangan dan pembukuan tidak termasuk; itu tugas Admin Kantor.</p>
+
+<h2>3. Perlengkapan wajib</h2>
+<table>
+  <tr><th style="width:34%">Perlengkapan</th><th>Keterangan</th></tr>
+  <tr><td>HP dengan SIGAP terpasang</td><td>Masuk dengan akun sendiri. Baterai penuh, bawa pengisi daya atau <i>power bank</i>. Izin lokasi (GPS) dan kamera diizinkan untuk SIGAP.</td></tr>
+  <tr><td>Form kunjungan fisik</td><td>Tetap menjadi bukti sah kunjungan: diisi, dicap, dan ditandatangani outlet. SIGAP menyimpan fotonya.</td></tr>
+  <tr><td>Barang bawaan</td><td>Disusun di tas <b>per ED</b>: ED lama mudah diambil, ED baru di belakang.</td></tr>
+  <tr><td>Uang kembalian dan tempat uang tunai</td><td>Uang tagihan dipisah dari uang pribadi sampai disetor ke kantor.</td></tr>
+</table>
+
+<h2 class="pb">4. User journey: satu hari kerja sales</h2>
+<p>Gambaran satu hari kerja dari pagi sampai sore: apa yang dilakukan, layar SIGAP yang dipakai, siapa yang terlibat, dan hal yang perlu diingat. Rincian tiap langkah ada di bagian 5.</p>
+<div class="journey">
+  <div class="stage">
+    <div class="top"><span class="time">Sebelum berangkat</span><span class="name">1 · Pagi</span></div>
+    <div class="shot"><img src="gambar/sop-sales/01-tugas.jpg" alt="Layar Tugas hari ini"></div>
+    <div class="row"><span class="k">Yang dilakukan</span><ul><li>Buka SIGAP selagi ada sinyal</li><li>Cek <b>Tugas hari ini</b></li><li>Cek stok bawaan per ED</li><li>Minta barang bila kurang</li></ul></div>
+    <div class="row who"><span class="k">Bersama</span>Admin Gudang (menyiapkan barang)</div>
+    <div class="row tip"><span class="k">Ingat</span>Cocokkan ED barang baru dengan kemasan; susun tas per ED.</div>
+  </div>
+  <div class="stage">
+    <div class="top"><span class="time">Di jalan</span><span class="name">2 · Perjalanan</span></div>
+    <div class="shot"><img src="gambar/sop-sales/04-peta.jpg" alt="Layar peta outlet"></div>
+    <div class="row"><span class="k">Yang dilakukan</span><ul><li>Datangi outlet sesuai Tugas hari ini</li><li>Pakai <b>Petunjuk arah</b> atau <b>Peta</b></li></ul></div>
+    <div class="row who"><span class="k">Bersama</span>Sendiri</div>
+    <div class="row tip"><span class="k">Ingat</span>Dahulukan outlet bertanda dekat kedaluwarsa dan Tagih.</div>
+  </div>
+  <div class="stage">
+    <div class="top"><span class="time">Tiap outlet</span><span class="name">3 · Di outlet</span></div>
+    <div class="shot"><img src="gambar/sop-sales/06-hitung-rak.jpg" alt="Layar kunjungan: sisa di rak per ED"></div>
+    <div class="row"><span class="k">Yang dilakukan</span><ul><li>Tagih tagihan lama</li><li>Hitung rak, ubah yang berkurang</li><li>Tarik barang dekat ED</li><li>Foto form bercap, catat bayar</li><li>Kirim nota WhatsApp</li></ul></div>
+    <div class="row who"><span class="k">Bersama</span>Pemilik atau penjaga outlet</div>
+    <div class="row tip"><span class="k">Ingat</span>Tanpa sinyal tetap simpan; nota terkirim sendiri nanti.</div>
+  </div>
+  <div class="stage">
+    <div class="top"><span class="time">Setelah kunjungan terakhir</span><span class="name">4 · Sore</span></div>
+    <div class="shot"><img src="gambar/sop-sales/09-hari-ini-sore.jpg" alt="Layar Hari ini dengan nota terkirim"></div>
+    <div class="row"><span class="k">Yang dilakukan</span><ul><li>Pastikan semua nota <b>Terkirim</b></li><li>Cocokkan uang dibawa</li><li>Setor uang tunai</li></ul></div>
+    <div class="row who"><span class="k">Bersama</span>Admin Kantor (terima setoran)</div>
+    <div class="row tip"><span class="k">Ingat</span>Jangan keluar akun selama ada nota belum terkirim.</div>
+  </div>
+</div>
+<p class="figcap">Gambar 1. User journey sales dalam satu hari kerja</p>
+
+<h2>5. Prosedur</h2>
+
+<h3>5.1 Sebelum berangkat</h3>
+<ol>
+  <li>Buka SIGAP <b>selagi ada sinyal atau Wi-Fi</b>, supaya daftar outlet, harga, potongan, dan aturan terbaru termuat ke HP. Bila muncul "Versi baru SIGAP tersedia", tekan <span class="btn">Muat ulang</span>.</li>
+  <li>Buka <span class="btn">Tugas hari ini</span>. Daftar ini berisi outlet yang harus didatangi hari ini beserta alasannya: <b>Jadwal kunjungan</b> (sudah lewat siklus kunjungan, bawaan 30 hari), <b>Tagih Rp …</b> (nota jatuh tempo atau hampir jatuh tempo), atau <b>… produk dekat kedaluwarsa</b>.</li>
+  <li>Buka <span class="btn">Hari ini</span>: periksa <b>stok bawaan</b> per ED dan status <b>Permintaan ke gudang</b>.</li>
+  <li>Bila bawaan kurang: <span class="btn">Minta barang ke gudang</span>, pilih produk dan jumlah dengan − / +, lalu <span class="btn">Kirim</span>. Tunggu notifikasi barang sudah keluar.</li>
+  <li>Saat menerima barang dari gudang: di <span class="btn">Hari ini</span>, tekan <span class="btn">Cocokkan ED</span> pada permintaan <b>Sudah keluar</b> yang terakhir, lalu cocokkan ED di layar dengan ED di kemasan. Laporkan ke gudang bila berbeda.</li>
+  <li>Susun barang di tas per ED (lihat bagian 3).</li>
+</ol>
+<div class="phones">
+  <figure><img src="gambar/sop-sales/01-tugas.jpg" alt="Tugas hari ini dengan alasan tiap outlet"><figcaption><b>Gambar 2.</b> Tugas hari ini dengan alasan tiap outlet</figcaption></figure>
+  <figure><img src="gambar/sop-sales/02-hari-ini.jpg" alt="Hari ini: uang dibawa dan stok bawaan per ED"><figcaption><b>Gambar 3.</b> Hari ini: uang dibawa dan stok bawaan per ED</figcaption></figure>
+  <figure><img src="gambar/sop-sales/03-minta.jpg" alt="Minta barang ke gudang"><figcaption><b>Gambar 4.</b> Minta barang ke gudang</figcaption></figure>
+</div>
+
+
+<h3>5.2 Menuju outlet</h3>
+<ol>
+  <li>Kunjungi outlet sesuai <span class="btn">Tugas hari ini</span>. Dahulukan outlet bertanda <b>dekat kedaluwarsa</b> dan <b>Tagih</b>.</li>
+  <li>Tekan <span class="btn">Petunjuk arah</span> di kartu outlet untuk membuka rute Google Maps. Tombol <span class="btn">Peta</span> di layar Outlet menampilkan sebaran outlet: merah = tugas hari ini, hijau = sudah dikunjungi, biru = tidak ada tugas.</li>
+</ol>
+<div class="phones">
+  <figure><img src="gambar/sop-sales/04-peta.jpg" alt="Peta outlet: merah = tugas hari ini"><figcaption><b>Gambar 5.</b> Peta outlet: merah = tugas hari ini</figcaption></figure>
+</div>
+
+
+<h3>5.3 Kunjungan outlet titip jual</h3>
+<ol>
+  <li>Ketuk outlet. Bila muncul kotak kuning <b>Tagihan belum lunas</b>, sampaikan ke outlet sebelum menghitung barang (lihat 5.6).</li>
+  <li>Hitung barang di rak. Kolom <b>Sisa</b> sudah terisi sama dengan titipan; <b>ubah hanya yang berkurang</b> dengan − / +. Jangan mengetik angka perkiraan.</li>
+  <li>Bila muncul <b>Cek ED kunjungan ini</b>, hitung produk bertanda <b>Cek ED</b> per ED (lihat 5.7).</li>
+  <li>Tarik produk bertanda ED dekat sesuai jumlah tarik yang disarankan.</li>
+  <li>Periksa <b>Isi</b> (isi ulang). Saran isi ulang sudah terisi; ubah bila perlu, asalkan barangnya ada di bawaan. Isi rak dengan <b>ED lama di depan</b>.</li>
+  <li>Tekan <span class="btn">Lanjut</span>. Laku, potongan, dan tagihan dihitung otomatis.</li>
+  <li>Isi form kunjungan fisik, minta cap dan tanda tangan outlet, lalu <span class="btn">Foto form bercap</span>.</li>
+  <li>Catat pembayaran: <span class="btn">Tunai</span> atau <span class="btn">Transfer</span>, lalu <span class="btn">Dibayar semua</span>, <span class="btn">Sebagian…</span> (isi jumlah yang diterima), atau <span class="btn">Belum bayar</span>. Bila ada pesan <b>"sebaiknya ditagih sekarang"</b> (laku melebihi batas tagih; nilai bawaannya lebih dari 2), tagih saat itu juga.</li>
+  <li>Nota muncul. Tekan <span class="btn">Kirim ke WhatsApp</span> ke outlet, atau <span class="btn">Cetak</span>.</li>
+</ol>
+<div class="phones">
+  <figure><img src="gambar/sop-sales/05-outlet-tagihan.jpg" alt="Outlet dibuka: Petunjuk arah dan Tagihan belum lunas"><figcaption><b>Gambar 6.</b> Outlet dibuka: Petunjuk arah dan Tagihan belum lunas</figcaption></figure>
+  <figure><img src="gambar/sop-sales/06-hitung-rak.jpg" alt="Hitung rak: sisa per ED, ubah yang berbeda"><figcaption><b>Gambar 7.</b> Hitung rak: sisa per ED, ubah yang berbeda</figcaption></figure>
+  <figure><img src="gambar/sop-sales/07-bayar.jpg" alt="Bayar &amp; simpan dengan foto form"><figcaption><b>Gambar 8.</b> Bayar &amp; simpan dengan foto form</figcaption></figure>
+  <figure><img src="gambar/sop-sales/08-nota-offline.jpg" alt="Nota tersimpan di HP saat tanpa sinyal"><figcaption><b>Gambar 9.</b> Nota tersimpan di HP saat tanpa sinyal</figcaption></figure>
+</div>
+
+<div class="box note"><span class="t">Tidak ada yang laku?</span> Tekan <span class="btn">Tidak ada yang laku</span>. Kunjungan langsung tersimpan; tetap kerjakan cek ED dan penarikan bila diminta.</div>
+
+<h3>5.4 Penjualan outlet beli langsung dan tempo</h3>
+<ol>
+  <li>Ketuk outlet, pilih produk dan jumlah yang dibeli dari barang bawaan.</li>
+  <li>Tekan <span class="btn">Lanjut</span>, lalu catat pembayaran seperti 5.3 langkah 8.</li>
+  <li>Outlet <b>tempo</b> mendapat tagihan dengan jatuh tempo (bawaan 30 hari). SIGAP mengingatkan beberapa hari sebelum jatuh tempo.</li>
+  <li>Kirim nota lewat WhatsApp atau cetak.</li>
+</ol>
+<p>Bila outlet tidak membeli tetapi membayar tagihan lama, tekan <span class="btn">Tidak beli, catat pembayaran tagihan</span>.</p>
+
+<h3>5.5 Kunjungan tanpa sinyal</h3>
+<ol>
+  <li>Kerjakan kunjungan seperti biasa. Layar menampilkan <b>Tersimpan di HP</b> (Gambar 9).</li>
+  <li>Nota terkirim sendiri begitu ada sinyal dan tidak pernah tercatat dua kali. <b>Jangan mencatat ulang</b> kunjungan yang sama.</li>
+  <li>Kirim nota WhatsApp ke outlet setelah ada sinyal, atau gunakan form fisik sebagai pegangan outlet.</li>
+</ol>
+
+<h3>5.6 Menagih tagihan lama</h3>
+<ol>
+  <li>Saat outlet dibuka, kotak kuning <b>Tagihan belum lunas</b> (Gambar 6) menampilkan total dan daftar nota (tanggal, jatuh tempo, sisa, tanda <b>Lewat jatuh tempo</b>).</li>
+  <li>Tekan <span class="btn">Catat pembayaran tagihan</span> (atau <span class="btn">Tidak ada yang laku</span> di outlet titip jual).</li>
+  <li>Pilih <span class="btn">Tunai</span> atau <span class="btn">Transfer</span>, lalu <span class="btn">Dibayar semua</span> atau <span class="btn">Sebagian…</span> dengan jumlah yang benar-benar diterima. Pembayaran melunasi nota paling lama lebih dulu.</li>
+  <li>Uang tunai yang diterima masuk ke <b>uang dibawa</b> dan wajib disetor (lihat 5.9).</li>
+</ol>
+
+<h3>5.7 Cek ED dan penarikan barang</h3>
+<ol>
+  <li>Barang dengan ED kurang dari <b>6 bulan</b> (nilai bawaan) ditandai untuk <b>ditarik</b>. Tarik sesuai saran, lalu bawa kembali.</li>
+  <li>Bila diminta <b>Cek ED kunjungan ini</b> (Gambar 7): kolom <b>Sisa di rak per ED</b> sudah terisi sesuai catatan. <b>Ubah hanya yang berbeda</b> dari hitungan di rak. Ada ED di rak yang belum tercatat? Tekan <span class="btn">ED lain di rak</span>.</li>
+  <li>Saat mengisi ulang dari bawaan yang punya beberapa ED, pilih ED yang benar di <b>Isi diambil dari</b>.</li>
+  <li>Selalu susun rak dengan <b>ED lama di depan</b>, barang baru di belakang.</li>
+</ol>
+<div class="box warn"><span class="t">Penting.</span> Isi ulang hanya dari barang <b>bawaan</b>. Barang yang ditarik karena <b>dekat ED tidak boleh diisi ulang ke rak</b>; tarikan lain (bukan dekat ED) boleh. Bila bawaan habis, tombol <span class="btn">+ Isi</span> tidak aktif.</div>
+
+<h3>5.8 Usulkan outlet baru</h3>
+<ol>
+  <li>Di toko calon outlet: <span class="btn">Outlet saya</span> → <span class="btn">Usulkan outlet</span>.</li>
+  <li>Isi data toko, lalu tekan <span class="btn">Pakai lokasi saya (GPS)</span> di bagian <b>Titik lokasi</b>. Bila muncul "Akurasi GPS rendah", geser pin ke posisi toko atau coba di luar ruangan.</li>
+  <li>Kirim (butuh sinyal). Outlet bisa dikunjungi setelah disetujui Admin Kantor; statusnya terlihat di <span class="btn">Usulan saya</span>.</li>
+</ol>
+<div class="phones">
+  <figure><img src="gambar/sop-sales/11-usulkan.jpg" alt="Form usulan outlet baru"><figcaption><b>Gambar 10.</b> Form usulan outlet baru</figcaption></figure>
+</div>
+
+
+<h3>5.9 Akhir hari dan setoran</h3>
+<ol>
+  <li>Cari sinyal, buka <span class="btn">Hari ini</span>. Pastikan <b>tidak ada nota "Menunggu sinyal" atau "Gagal kirim"</b>; semua nota bertanda <b>Terkirim</b> (Gambar 11). Bila ada yang gagal, tekan <span class="btn">Kirim ulang</span>.</li>
+  <li>Cocokkan <b>uang dibawa (tunai)</b> di SIGAP dengan uang tunai di tangan.</li>
+  <li>Serahkan uang tunai ke Admin Kantor. Admin menandai <b>Uang diterima</b> di SIGAP; bila jumlahnya kurang, selisihnya dicatat.</li>
+  <li>Serahkan form kunjungan fisik dan barang tarikan sesuai ketentuan kantor dan gudang.</li>
+  <li>Cek <span class="btn">Riwayat</span> bila perlu memastikan pekerjaan hari itu (butuh sinyal).</li>
+</ol>
+<div class="phones">
+  <figure><img src="gambar/sop-sales/09-hari-ini-sore.jpg" alt="Sore: semua nota Terkirim, uang dibawa siap disetor"><figcaption><b>Gambar 11.</b> Sore: semua nota Terkirim, uang dibawa siap disetor</figcaption></figure>
+  <figure><img src="gambar/sop-sales/10-riwayat.jpg" alt="Riwayat pekerjaan per tanggal"><figcaption><b>Gambar 12.</b> Riwayat pekerjaan per tanggal</figcaption></figure>
+</div>
+
+
+<h2>6. Aturan wajib dan larangan</h2>
+<div class="two">
+  <div class="box note">
+    <p class="t">Wajib</p>
+    <ul>
+      <li>Memakai akun sendiri dan menjaga kata sandi.</li>
+      <li>Mencatat setiap kunjungan di outlet itu juga, bukan dari ingatan di akhir hari.</li>
+      <li>Menghitung barang di rak sungguhan; ubah hanya yang berbeda.</li>
+      <li>Mencatat uang sesuai yang benar-benar diterima.</li>
+      <li>Mengirim nota ke outlet lewat WhatsApp atau cetak.</li>
+      <li>Menarik barang dekat ED sesuai saran.</li>
+      <li>Menyetor seluruh uang tunai ke Admin Kantor.</li>
+    </ul>
+  </div>
+  <div class="box stop">
+    <p class="t">Dilarang</p>
+    <ul>
+      <li><b>Keluar akun</b> selama masih ada nota "Tersimpan di HP" yang belum terkirim.</li>
+      <li>Mencatat ulang kunjungan yang sama karena nota belum terkirim.</li>
+      <li>Mengisi ulang rak dengan barang tarik dekat ED.</li>
+      <li>Memakai akun sales lain atau meminjamkan akun.</li>
+      <li>Menahan uang tunai tagihan atau memakainya untuk keperluan pribadi.</li>
+      <li>Mengubah angka agar "pas" tanpa menghitung.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>7. Memperbaiki kesalahan</h2>
+<table>
+  <tr><th style="width:38%">Kesalahan</th><th>Yang dilakukan</th></tr>
+  <tr><td>Salah angka di nota, <b>hari yang sama</b></td><td>Buka nota (dari <span class="btn">Hari ini</span> atau <span class="btn">Riwayat</span>) → <span class="btn">Perbaiki</span>. Nota pengganti dibuat; kirim ulang ke outlet.</td></tr>
+  <tr><td>Salah angka, <b>sudah lewat hari</b></td><td>Hubungi Admin Kantor; admin mengajukan koreksi dengan alasan.</td></tr>
+  <tr><td>Nota yang tidak seharusnya ada</td><td>Laporkan ke Admin Kantor untuk dibatalkan dengan alasan.</td></tr>
+  <tr><td>Angka merah di layar</td><td>Angkanya tidak masuk akal (mis. sisa lebih banyak dari titipan). Perbaiki dulu; pesannya menjelaskan caranya.</td></tr>
+</table>
+<p class="small">Setiap perbaikan tercatat (siapa, kapan, sebelum dan sesudah, alasan). Jejak lama tidak pernah hilang.</p>
+
+<h2>8. Bila ada masalah</h2>
+<table>
+  <tr><th style="width:38%">Masalah</th><th>Yang dilakukan</th></tr>
+  <tr><td>"Tersimpan di HP" tidak kunjung terkirim</td><td>Cari sinyal, buka <span class="btn">Hari ini</span>. Bila ada <b>Gagal kirim</b>, tekan <span class="btn">Kirim ulang</span>.</td></tr>
+  <tr><td>Outlet baru tidak muncul di HP</td><td>Buka SIGAP selagi ada sinyal agar daftar terbaru dimuat.</td></tr>
+  <tr><td>Tombol Petunjuk arah tidak ada</td><td>Outlet belum punya titik lokasi; minta Admin Kantor menetapkannya.</td></tr>
+  <tr><td>"Izin lokasi ditolak"</td><td>Izinkan lokasi untuk situs SIGAP di pengaturan browser, lalu coba lagi.</td></tr>
+  <tr><td>Peta abu-abu</td><td>Peta butuh sinyal. Daftar outlet dan kunjungan tetap bisa dipakai.</td></tr>
+  <tr><td>Lupa kata sandi</td><td>Minta Admin Kantor menggantinya.</td></tr>
+  <tr><td>"Terlalu banyak percobaan" saat masuk</td><td>Tunggu satu menit, lalu coba lagi.</td></tr>
+  <tr><td>HP hilang atau rusak</td><td>Segera lapor Admin Kantor agar kata sandi diganti. Nota yang belum terkirim di HP itu ikut hilang; catat ulang bersama admin berdasarkan form fisik.</td></tr>
+  <tr><td>Butuh bantuan lain</td><td><span class="btn">Bantuan</span> → <span class="btn">WhatsApp admin</span>.</td></tr>
+</table>
+
+<h2>9. Ukuran keberhasilan</h2>
+<table>
+  <tr><th style="width:38%">Ukuran</th><th>Target</th></tr>
+  <tr><td>Outlet dikunjungi sesuai siklus</td><td>Tidak ada outlet yang lewat siklus kunjungan (bawaan 30 hari)</td></tr>
+  <tr><td>Nota terkirim</td><td>Semua nota terkirim di hari yang sama; tidak ada "Gagal kirim" saat setor</td></tr>
+  <tr><td>Barang ED di rak</td><td>Tidak ada barang lewat batas tarik di rak outlet</td></tr>
+  <tr><td>Akurasi cek ED</td><td>Hitungan sales cocok dengan catatan (dipantau Pimpinan di laporan Akurasi cek ED)</td></tr>
+  <tr><td>Setoran</td><td>Uang tunai disetor utuh; tidak ada selisih</td></tr>
+</table>
+
+<div class="box note"><span class="t">Catatan angka.</span> Angka dalam SOP ini (siklus kunjungan 30 hari, batas tarik ED 6 bulan, batas saran tagih lebih dari 2, tempo 30 hari, perbaikan langsung di hari yang sama) adalah <b>nilai bawaan</b>. Admin Kantor dapat mengubahnya di menu Pengaturan; yang berlaku adalah yang tampil di aplikasi.</div>
+
+<div style="break-inside: avoid">
+<h2>10. Pengesahan</h2>
+<table class="sign">
+  <tr><th>Disusun</th><th>Diperiksa</th><th>Disetujui</th></tr>
+  <tr><td>Admin Kantor</td><td>Manager Marketing</td><td>Pimpinan</td></tr>
+</table>
+<table>
+  <tr><th style="width:16%">Versi</th><th style="width:24%">Tanggal</th><th>Perubahan</th></tr>
+  <tr><td>1.0</td><td>15 Desember 2026</td><td>Terbit pertama, sesuai SIGAP per 10 Desember 2026, dengan user journey dan tangkapan layar (data contoh fiktif)</td></tr>
+</table>
+</div>
+
+</body>
+</html>
