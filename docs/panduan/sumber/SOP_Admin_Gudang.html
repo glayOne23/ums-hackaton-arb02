@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>SOP Admin Gudang SIGAP</title>
+<meta name="doc-code" content="SOP-GDG-01 v1.0">
+<!-- Sumber docs/panduan/SOP_Admin_Gudang.pdf. Buat ulang PDF: lihat docs/panduan/sumber/README.md -->
+<link rel="stylesheet" href="sop.css">
+</head>
+<body>
+
+<div class="head">
+  <div>
+    <h1>SOP Admin Gudang</h1>
+    <p class="sub">Standar Operasional Prosedur barang masuk, barang keluar ke sales, retur, opname, dan pemantauan ED dengan aplikasi SIGAP</p>
+  </div>
+  <div class="kode"><b>SOP-GDG-01</b><br>Versi 1.0 · 15 Desember 2026</div>
+</div>
+
+<table class="meta">
+  <tr><td>Instansi</td><td>CV Arba'in Jaya Mandiri</td></tr>
+  <tr><td>Berlaku untuk</td><td>Admin Gudang dan Kepala Gudang</td></tr>
+  <tr><td>Aplikasi</td><td>SIGAP di PC atau tablet gudang</td></tr>
+  <tr><td>Rujukan</td><td>Panduan Penggunaan SIGAP (bagian Admin Gudang) · SOP-SLS-01 (Sales) · SOP-KTR-01 (Admin Kantor)</td></tr>
+  <tr><td>Disusun oleh</td><td>Tim Antech Async, bersama Admin Gudang</td></tr>
+</table>
+
+<h2>1. Tujuan</h2>
+<p>SOP ini memastikan stok gudang di SIGAP <b>sama dengan barang fisik, per batch dan per ED</b>; barang yang keluar ke sales tercatat dengan batch yang benar dan <b>ED terdekat keluar lebih dulu</b>; serta retur dan opname tercatat dengan alasan yang jelas, sehingga setiap botol bisa ditelusuri sampai rak outlet.</p>
+
+<h2>2. Ruang lingkup</h2>
+<p>Pekerjaan gudang barang jadi di SIGAP: pemantauan stok dan ED, barang masuk, menyiapkan dan mengeluarkan permintaan sales, menerima retur, opname, serta kartu stok dan laporan keluar-masuk.</p>
+<p>Tidak termasuk: produksi, pembelian bahan baku, dan pencatatan keuangan.</p>
+
+<h2>3. Perlengkapan</h2>
+<table>
+  <tr><th style="width:34%">Perlengkapan</th><th>Keterangan</th></tr>
+  <tr><td>PC atau tablet gudang</td><td>Akun Admin Gudang sendiri. Pencatatan tetap bisa saat internet putus; data terkirim saat tersambung.</td></tr>
+  <tr><td>Printer</td><td>Mencetak bukti keluar barang untuk sales.</td></tr>
+  <tr><td>Kardus berlabel</td><td>Setiap kardus mencantumkan <b>nomor batch</b> dan <b>ED</b> yang terbaca jelas.</td></tr>
+  <tr><td>Rak gudang tersusun FEFO</td><td>ED terdekat di depan atau di atas, supaya diambil lebih dulu.</td></tr>
+  <tr><td>Tempat terpisah</td><td>Untuk barang retur rusak dan kedaluwarsa, agar tidak tercampur dengan stok baik.</td></tr>
+</table>
+
+<h2 class="pb">4. User journey: satu hari kerja Admin Gudang</h2>
+<p>Gambaran satu hari kerja: apa yang dilakukan, layar SIGAP yang dipakai, siapa yang terlibat, dan hal yang perlu diingat. Rincian tiap langkah ada di bagian 5; pekerjaan berkala ada di bagian 6.</p>
+<div class="journey">
+  <div class="stage">
+    <div class="top"><span class="time">Awal hari</span><span class="name">1 · Cek stok</span></div>
+    <div class="shot wide"><img src="gambar/sop-gudang/g01-stok.jpg" alt="Stok gudang"></div>
+    <div class="row"><span class="k">Yang dilakukan</span><ul><li>Baca peringatan <b>ED</b> dan <b>stok minimum</b></li><li>Lihat angka di <b>Permintaan sales</b></li></ul></div>
+    <div class="row who"><span class="k">Bersama</span>Pimpinan atau produksi (stok menipis)</div>
+    <div class="row tip"><span class="k">Ingat</span>Laporkan stok di bawah minimum hari itu juga.</div>
+  </div>
+  <div class="stage">
+    <div class="top"><span class="time">Saat barang datang</span><span class="name">2 · Barang masuk</span></div>
+    <div class="shot wide"><img src="gambar/sop-gudang/g03-barang-masuk.jpg" alt="Catat barang masuk"></div>
+    <div class="row"><span class="k">Yang dilakukan</span><ul><li>Cocokkan batch dan ED di kardus</li><li>Catat per batch dan ED</li><li>Susun di rak FEFO</li></ul></div>
+    <div class="row who"><span class="k">Bersama</span>Produksi atau pengirim</div>
+    <div class="row tip"><span class="k">Ingat</span>Catat sebelum barang dipakai atau dikeluarkan.</div>
+  </div>
+  <div class="stage">
+    <div class="top"><span class="time">Saat sales meminta</span><span class="name">3 · Barang keluar</span></div>
+    <div class="shot wide"><img src="gambar/sop-gudang/g02-permintaan.jpg" alt="Permintaan sales"></div>
+    <div class="row"><span class="k">Yang dilakukan</span><ul><li>Ambil kardus sesuai <b>Ambil dari batch</b></li><li>Centang batch sudah dicocokkan</li><li><b>Siapkan &amp; keluarkan</b>, cetak bukti</li></ul></div>
+    <div class="row who"><span class="k">Bersama</span>Sales; pemegang izin bila perlu persetujuan</div>
+    <div class="row tip"><span class="k">Ingat</span>ED terdekat keluar lebih dulu.</div>
+  </div>
+  <div class="stage">
+    <div class="top"><span class="time">Saat sales kembali</span><span class="name">4 · Retur</span></div>
+    <div class="shot wide"><img src="gambar/sop-gudang/g04-retur.jpg" alt="Terima retur"></div>
+    <div class="row"><span class="k">Yang dilakukan</span><ul><li>Periksa kondisi barang</li><li>Catat <b>Baik</b>, <b>Rusak</b>, atau <b>Kedaluwarsa</b></li><li>Pisahkan sesuai kondisi</li></ul></div>
+    <div class="row who"><span class="k">Bersama</span>Sales</div>
+    <div class="row tip"><span class="k">Ingat</span>Hanya barang baik yang kembali ke rak stok.</div>
+  </div>
+</div>
+<p class="figcap">Gambar 1. User journey Admin Gudang dalam satu hari kerja</p>
+
+<h2>5. Prosedur</h2>
+
+<h3>5.1 Memulai hari: cek stok</h3>
+<ol>
+  <li>Buka <span class="btn">Gudang</span> → <span class="btn">Stok</span>. Perhatikan dua peringatan di atas daftar: <b>barang ED sebelum …</b> (perlu ditarik atau didahulukan) dan <b>produk di bawah stok minimum</b>.</li>
+  <li>Saringan <span class="btn">Perlu perhatian</span> menampilkan hanya produk yang ED-nya dekat, habis, atau di bawah minimum.</li>
+  <li>Laporkan produk di bawah minimum ke Pimpinan atau bagian produksi.</li>
+  <li>Lihat angka merah di tab <span class="btn">Permintaan sales</span>; kerjakan permintaan hari itu juga (5.3).</li>
+</ol>
+<div class="screens one"><figure><img src="gambar/sop-gudang/g01-stok.jpg" alt="Stok gudang"><figcaption><b>Gambar 2.</b> Stok gudang: peringatan ED dan stok minimum, stok per produk dengan ED terdekat</figcaption></figure></div>
+
+<h3>5.2 Barang masuk</h3>
+<ol>
+  <li>Periksa barang yang datang: jumlah, <b>nomor batch</b>, dan <b>ED</b> di setiap kardus.</li>
+  <li><span class="btn">Gudang</span> → <span class="btn">Barang masuk</span> (tombol hijau). Tanggal masuk terisi otomatis.</li>
+  <li>Pilih produk, isi <b>No. batch</b>, <b>ED</b>, dan <b>Jumlah</b> persis seperti di kardus. Untuk beberapa produk atau batch, tekan <span class="btn">Tambah produk</span>.</li>
+  <li>Isi <b>Catatan</b> asal barang (misalnya "dari produksi shift pagi"), lalu <span class="btn">Simpan barang masuk</span>.</li>
+  <li>Susun barang di rak: ED terdekat di depan.</li>
+</ol>
+<div class="screens">
+  <figure><img src="gambar/sop-gudang/g03-barang-masuk.jpg" alt="Catat barang masuk"><figcaption><b>Gambar 3.</b> Catat barang masuk per batch dan ED</figcaption></figure>
+  <figure><img src="gambar/sop-gudang/g08-barang-masuk-daftar.jpg" alt="Daftar barang masuk"><figcaption><b>Gambar 4.</b> Daftar barang masuk, termasuk yang dibatalkan dan yang menunggu persetujuan</figcaption></figure>
+</div>
+
+<h3>5.3 Menyiapkan dan mengeluarkan permintaan sales</h3>
+<ol>
+  <li><span class="btn">Gudang</span> → <span class="btn">Permintaan sales</span>. Permintaan yang <b>Menunggu disiapkan</b> tampil per sales, lengkap dengan catatan sales.</li>
+  <li>Untuk setiap produk, baca daftar <b>Ambil dari batch</b>: SIGAP menyarankan batch dengan <b>ED terdekat</b>. Ambil kardus sesuai daftar.</li>
+  <li>Bila mengambil batch lain (misalnya kardus yang disarankan tertutup), ubah angka di daftar sesuai kardus yang benar-benar diambil.</li>
+  <li>Cocokkan nomor batch di layar dengan kardus, lalu centang <b>Batch sudah dicocokkan dengan kardus yang diambil</b>.</li>
+  <li>Bila stok tidak cukup, kurangi jumlah <b>Keluar</b> dan isi <b>Catatan untuk sales</b> (wajib bila jumlah dikurangi).</li>
+  <li>Tekan <span class="btn">Siapkan &amp; keluarkan</span>, lalu <span class="btn">Cetak bukti keluar</span> untuk dibawa sales. Sales mendapat notifikasi dan mencocokkan ED di HP-nya.</li>
+  <li>Bila barang keluar perlu persetujuan (diatur di Pengaturan), permintaan menunggu pemegang izin <b>Setujui barang keluar</b> sebelum diserahkan.</li>
+  <li>Permintaan yang tidak bisa dipenuhi: <span class="btn">Tolak</span> dengan alasan.</li>
+</ol>
+<div class="screens one"><figure><img src="gambar/sop-gudang/g02-permintaan.jpg" alt="Permintaan sales"><figcaption><b>Gambar 5.</b> Permintaan barang sales: daftar <b>Ambil dari batch</b> dengan ED terdekat disarankan</figcaption></figure></div>
+
+<h3>5.4 Menerima retur</h3>
+<ol>
+  <li>Periksa barang yang dikembalikan sales dan pisahkan menurut kondisi.</li>
+  <li><span class="btn">Gudang</span> → <span class="btn">Retur</span> → <span class="btn">Terima retur</span>. Pilih sales, produk, dan jumlah.</li>
+  <li>Pilih kondisi: <span class="btn">Baik</span> (kembali ke stok gudang), <span class="btn">Rusak</span> (untuk rework), atau <span class="btn">Kedaluwarsa</span> (dimusnahkan).</li>
+  <li>Isi catatan bila perlu, lalu <span class="btn">Simpan retur</span>. Simpan barang rusak dan kedaluwarsa di tempat terpisah.</li>
+</ol>
+<div class="screens one"><figure><img src="gambar/sop-gudang/g04-retur.jpg" alt="Terima retur"><figcaption><b>Gambar 6.</b> Terima retur dari sales dengan pilihan kondisi barang</figcaption></figure></div>
+
+<h3>5.5 Opname</h3>
+<ol>
+  <li><span class="btn">Gudang</span> → <span class="btn">Opname</span>. Jumlah sistem sudah terisi per produk dan per batch.</li>
+  <li>Hitung barang fisik per batch. <b>Ubah hanya yang berbeda</b> dengan − / +.</li>
+  <li>Tulis alasan setiap selisih (misalnya rusak saat pindah rak, salah catat barang masuk), lalu simpan. Selisih tampil bersama keluar-masuk hari itu.</li>
+  <li>Bila penyesuaian opname perlu persetujuan (diatur di Pengaturan), selisih menunggu persetujuan Pimpinan.</li>
+  <li>Salah simpan? <span class="btn">Buka ulang</span> di hari yang sama, bila diizinkan di Pengaturan.</li>
+</ol>
+<div class="screens one"><figure><img src="gambar/sop-gudang/g05-opname.jpg" alt="Opname"><figcaption><b>Gambar 7.</b> Opname gudang: jumlah sistem per batch sudah terisi</figcaption></figure></div>
+
+<h3>5.6 Kartu stok dan keluar-masuk</h3>
+<ol>
+  <li>Riwayat satu produk: <span class="btn">Stok</span> → ketuk produk → <span class="btn">Lihat kartu stok</span>. Setiap mutasi per batch tampil dengan saldo; mutasi yang batch-nya dicocokkan bertanda <b>Batch dipastikan</b>.</li>
+  <li>Ringkasan per tempat: <span class="btn">Keluar-masuk</span> → pilih <b>Gudang</b>, <b>Rak outlet</b>, atau <b>Bawaan sales</b>, saring produk, jenis, dan tanggal, lalu <span class="btn">Cetak</span>.</li>
+  <li>Pakai kedua layar ini untuk mencari penyebab selisih sebelum opname, dan untuk menelusuri outlet penerima suatu batch bila ada penarikan produk.</li>
+</ol>
+<div class="screens">
+  <figure><img src="gambar/sop-gudang/g07-kartu-stok.jpg" alt="Kartu stok"><figcaption><b>Gambar 8.</b> Kartu stok per batch dengan tanda <b>Batch dipastikan</b></figcaption></figure>
+  <figure><img src="gambar/sop-gudang/g06-keluar-masuk.jpg" alt="Keluar-masuk stok"><figcaption><b>Gambar 9.</b> Keluar-masuk stok per tempat dengan ringkasan per produk</figcaption></figure>
+</div>
+
+<h3>5.7 Memperbaiki kesalahan</h3>
+<table>
+  <tr><th style="width:36%">Kesalahan</th><th>Yang dilakukan</th></tr>
+  <tr><td>Barang masuk salah catat</td><td><span class="btn">Batalkan</span> dengan alasan, lalu catat ulang yang benar. Lewat batas waktu, pembatalan menunggu persetujuan.</td></tr>
+  <tr><td>Retur salah catat</td><td><span class="btn">Batalkan</span>, lalu catat ulang. Lewat batas waktu, menunggu persetujuan.</td></tr>
+  <tr><td>Status permintaan barang salah</td><td><span class="btn">Ubah status</span> (mundur satu tahap) dengan alasan, bila diizinkan di Pengaturan.</td></tr>
+  <tr><td>Opname salah simpan</td><td><span class="btn">Buka ulang</span> di hari yang sama.</td></tr>
+</table>
+<p class="small">Setiap perbaikan tercatat (siapa, kapan, sebelum dan sesudah, alasan). Jejak lama tidak pernah hilang.</p>
+
+<h2>6. Jadwal kerja</h2>
+<table class="sched">
+  <tr><th>Waktu</th><th>Pekerjaan</th></tr>
+  <tr><td>Setiap hari</td><td>Cek peringatan ED dan stok minimum · catat barang masuk saat datang · siapkan permintaan sales hari itu · terima retur saat sales kembali</td></tr>
+  <tr><td>Setiap minggu</td><td>Rapikan rak sesuai ED (FEFO) · pisahkan barang yang mendekati batas tarik · cek kardus tanpa label batch atau ED</td></tr>
+  <tr><td>Berkala</td><td>Opname seluruh gudang sesuai jadwal yang ditetapkan Kepala Gudang · cetak keluar-masuk bulanan untuk Pimpinan</td></tr>
+</table>
+
+<h2>7. Aturan wajib dan larangan</h2>
+<div class="two">
+  <div class="box note">
+    <p class="t">Wajib</p>
+    <ul>
+      <li>Mengeluarkan barang dengan <b>ED terdekat lebih dulu</b> (FEFO).</li>
+      <li>Mencocokkan batch dengan kardus sebelum mencentang.</li>
+      <li>Mencatat barang masuk sebelum barang dipakai atau dikeluarkan.</li>
+      <li>Menulis alasan setiap selisih opname dengan jujur.</li>
+      <li>Memisahkan barang rusak dan kedaluwarsa dari stok baik.</li>
+    </ul>
+  </div>
+  <div class="box stop">
+    <p class="t">Dilarang</p>
+    <ul>
+      <li>Mengeluarkan barang tanpa permintaan sales yang tercatat di SIGAP.</li>
+      <li>Mencentang <b>batch sudah dicocokkan</b> tanpa benar-benar mencocokkan.</li>
+      <li>Mengubah angka opname tanpa menghitung fisik.</li>
+      <li>Mencatat barang masuk dengan batch atau ED perkiraan.</li>
+      <li>Mengembalikan barang retur rusak atau kedaluwarsa ke rak stok.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>8. Bila ada masalah</h2>
+<table>
+  <tr><th style="width:38%">Masalah</th><th>Yang dilakukan</th></tr>
+  <tr><td>Stok di SIGAP kurang, padahal barang ada</td><td>Cek apakah ada barang masuk yang belum dicatat; telusuri di kartu stok. Bila tetap berbeda, catat lewat opname dengan alasan.</td></tr>
+  <tr><td>Sales melaporkan ED berbeda saat mencocokkan</td><td>Periksa kardus dan bukti keluar; bila batch yang keluar berbeda, laporkan ke Admin Kantor untuk dikoreksi.</td></tr>
+  <tr><td>Kardus tanpa label batch atau ED</td><td>Jangan dikeluarkan; tanyakan ke produksi dan beri label dulu.</td></tr>
+  <tr><td>Internet putus</td><td>Tetap catat barang masuk; data terkirim saat tersambung. Jangan mencatat ulang.</td></tr>
+  <tr><td>Muncul "Versi baru SIGAP tersedia"</td><td>Tekan <span class="btn">Muat ulang</span>.</td></tr>
+  <tr><td>"Terlalu banyak percobaan" saat masuk</td><td>Tunggu satu menit, lalu coba lagi.</td></tr>
+</table>
+
+<div style="break-inside: avoid">
+<h2>9. Ukuran keberhasilan</h2>
+<table>
+  <tr><th style="width:38%">Ukuran</th><th>Target</th></tr>
+  <tr><td>Permintaan sales</td><td>Disiapkan dan dikeluarkan di hari yang sama</td></tr>
+  <tr><td>Batch dipastikan</td><td>Setiap barang keluar dicentang <b>batch sudah dicocokkan</b></td></tr>
+  <tr><td>Selisih opname</td><td>Turun dari opname ke opname (target uji coba: turun 50%)</td></tr>
+  <tr><td>Barang kedaluwarsa</td><td>Tidak ada barang lewat ED di rak stok gudang</td></tr>
+  <tr><td>Barang masuk</td><td>Dicatat di hari barang datang</td></tr>
+</table>
+<div class="box note"><span class="t">Catatan.</span> Target di atas adalah usulan awal untuk dibahas dengan Kepala Gudang dan Pimpinan. Persetujuan barang keluar dan opname, serta batas waktu pembatalan, mengikuti Pengaturan yang berlaku di aplikasi.</div>
+</div>
+
+<div style="break-inside: avoid">
+<h2>10. Pengesahan</h2>
+<table class="sign">
+  <tr><th>Disusun</th><th>Diperiksa</th><th>Disetujui</th></tr>
+  <tr><td>Admin Gudang</td><td>Kepala Gudang</td><td>Pimpinan</td></tr>
+</table>
+<table>
+  <tr><th style="width:16%">Versi</th><th style="width:24%">Tanggal</th><th>Perubahan</th></tr>
+  <tr><td>1.0</td><td>15 Desember 2026</td><td>Terbit pertama, sesuai SIGAP per 10 Desember 2026, dengan user journey dan tangkapan layar (data contoh fiktif)</td></tr>
+</table>
+</div>
+
+</body>
+</html>

@@ -18,6 +18,7 @@ const out = path.join(__dirname, '..', `${name}.pdf`)
   await page.goto('file://' + src)
   await page.evaluate(() => document.fonts.ready)
   const title = await page.title()
+  const code = await page.locator('meta[name="doc-code"]').getAttribute('content').catch(() => '')
   await page.pdf({
     path: out,
     format: 'A4',
@@ -26,7 +27,7 @@ const out = path.join(__dirname, '..', `${name}.pdf`)
     displayHeaderFooter: true,
     headerTemplate: '<span></span>',
     footerTemplate: `<div style="width:100%;font-family:Arial,sans-serif;font-size:8px;color:#57534e;padding:0 16mm;display:flex;justify-content:space-between">
-      <span>${title} · SOP-SLS-01 v1.0 · CV Arba'in Jaya Mandiri</span>
+      <span>${title}${code ? ' · ' + code : ''} · CV Arba'in Jaya Mandiri</span>
       <span>Halaman <span class="pageNumber"></span> dari <span class="totalPages"></span></span></div>`,
   })
   await browser.close()

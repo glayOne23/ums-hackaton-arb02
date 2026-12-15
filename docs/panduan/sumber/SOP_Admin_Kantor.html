@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>SOP Admin Kantor SIGAP</title>
+<meta name="doc-code" content="SOP-KTR-01 v1.0">
+<!-- Sumber docs/panduan/SOP_Admin_Kantor.pdf. Buat ulang PDF: lihat docs/panduan/sumber/README.md -->
+<link rel="stylesheet" href="sop.css">
+</head>
+<body>
+
+<div class="head">
+  <div>
+    <h1>SOP Admin Kantor</h1>
+    <p class="sub">Standar Operasional Prosedur data outlet dan produk, penagihan, setoran, dan koreksi dengan aplikasi SIGAP</p>
+  </div>
+  <div class="kode"><b>SOP-KTR-01</b><br>Versi 1.0 · 15 Desember 2026</div>
+</div>
+
+<table class="meta">
+  <tr><td>Instansi</td><td>CV Arba'in Jaya Mandiri</td></tr>
+  <tr><td>Berlaku untuk</td><td>Admin Kantor (penjualan dan keuangan)</td></tr>
+  <tr><td>Aplikasi</td><td>SIGAP di laptop atau PC (Chrome, Edge, Firefox, atau Safari)</td></tr>
+  <tr><td>Rujukan</td><td>Panduan Penggunaan SIGAP (bagian Admin Kantor) · Panduan Migrasi Data · SOP-SLS-01 (Sales) · SOP-GDG-01 (Admin Gudang)</td></tr>
+  <tr><td>Disusun oleh</td><td>Tim Antech Async, bersama Admin Kantor</td></tr>
+</table>
+
+<h2>1. Tujuan</h2>
+<p>SOP ini memastikan data outlet dan produk di SIGAP <b>baku dan tidak dobel</b>, setiap tagihan dan pembayaran <b>tercatat sesuai bukti</b>, uang tunai dari sales <b>diterima dan dicatat hari itu juga</b>, dan setiap kesalahan diperbaiki dengan alasan yang jelas sehingga jejaknya tetap ada.</p>
+
+<h2>2. Ruang lingkup</h2>
+<p>Pekerjaan Admin Kantor di SIGAP: memeriksa pekerjaan yang menunggu, usulan outlet dari sales, data outlet dan penugasan sales, produk, harga, dan pengajuan potongan, pemeriksaan nota kunjungan, tagihan dan penagihan, setoran sales, koreksi dan Tempat Sampah, pengguna dan peran, Pengaturan, laporan, dan impor Excel.</p>
+<p>Tidak termasuk: pembukuan dan jurnal keuangan (tetap di sistem keuangan yang ada), persetujuan potongan (Pimpinan), serta stok dan barang di gudang (Admin Gudang, SOP-GDG-01).</p>
+
+<h2>3. Perlengkapan</h2>
+<table>
+  <tr><th style="width:34%">Perlengkapan</th><th>Keterangan</th></tr>
+  <tr><td>Laptop atau PC</td><td>Browser terbaru, akun Admin Kantor sendiri. Layar lebar memudahkan tabel.</td></tr>
+  <tr><td>Printer</td><td>Mencetak daftar tagihan untuk petugas penagih dan laporan.</td></tr>
+  <tr><td>WhatsApp kantor</td><td>Mengirim daftar tagihan dan pengingat ke outlet atau petugas penagih.</td></tr>
+  <tr><td>Bukti pembayaran</td><td>Mutasi rekening untuk transfer; uang tunai dihitung langsung saat setoran.</td></tr>
+</table>
+
+<h2 class="pb">4. User journey: satu hari kerja Admin Kantor</h2>
+<p>Gambaran satu hari kerja: apa yang dilakukan, layar SIGAP yang dipakai, siapa yang terlibat, dan hal yang perlu diingat. Rincian tiap langkah ada di bagian 5; pekerjaan mingguan dan bulanan ada di bagian 6.</p>
+<div class="journey">
+  <div class="stage">
+    <div class="top"><span class="time">Awal hari</span><span class="name">1 · Cek yang menunggu</span></div>
+    <div class="shot wide"><img src="gambar/sop-kantor/k01-ringkasan.jpg" alt="Ringkasan"></div>
+    <div class="row"><span class="k">Yang dilakukan</span><ul><li>Lihat angka merah di menu dan lonceng</li><li>Baca <b>Ringkasan</b></li><li>Selesaikan nota <b>Perlu dicek</b></li></ul></div>
+    <div class="row who"><span class="k">Bersama</span>Sendiri</div>
+    <div class="row tip"><span class="k">Ingat</span>Angka di menu menunjukkan pekerjaan yang menunggu Anda.</div>
+  </div>
+  <div class="stage">
+    <div class="top"><span class="time">Pagi–siang</span><span class="name">2 · Data outlet &amp; produk</span></div>
+    <div class="shot wide"><img src="gambar/sop-kantor/k02-outlet.jpg" alt="Outlet dan usulan dari sales"></div>
+    <div class="row"><span class="k">Yang dilakukan</span><ul><li>Setujui atau tolak usulan outlet</li><li>Tambah dan ubah outlet, atur sales</li><li>Ajukan potongan</li></ul></div>
+    <div class="row who"><span class="k">Bersama</span>Sales (usulan), Pimpinan (setuju potongan)</div>
+    <div class="row tip"><span class="k">Ingat</span>Cek outlet bernama mirip sebelum menambah, supaya tidak dobel.</div>
+  </div>
+  <div class="stage">
+    <div class="top"><span class="time">Siang</span><span class="name">3 · Penagihan</span></div>
+    <div class="shot wide"><img src="gambar/sop-kantor/k04-tagihan.jpg" alt="Tagihan belum dibayar"></div>
+    <div class="row"><span class="k">Yang dilakukan</span><ul><li>Cek tagihan <b>Lewat jatuh tempo</b></li><li>Kirim daftar tagih / pengingat WA</li><li>Catat pembayaran transfer</li></ul></div>
+    <div class="row who"><span class="k">Bersama</span>Outlet, petugas penagih</div>
+    <div class="row tip"><span class="k">Ingat</span>Catat pembayaran hanya bila ada buktinya.</div>
+  </div>
+  <div class="stage">
+    <div class="top"><span class="time">Sore</span><span class="name">4 · Setoran sales</span></div>
+    <div class="shot wide"><img src="gambar/sop-kantor/k06-setoran.jpg" alt="Setoran sales"></div>
+    <div class="row"><span class="k">Yang dilakukan</span><ul><li>Hitung uang dari sales</li><li><b>Uang diterima</b> atau <b>Jumlahnya beda…</b></li></ul></div>
+    <div class="row who"><span class="k">Bersama</span>Sales</div>
+    <div class="row tip"><span class="k">Ingat</span>Tandai diterima setelah uang dihitung, bukan sebelumnya.</div>
+  </div>
+</div>
+<p class="figcap">Gambar 1. User journey Admin Kantor dalam satu hari kerja</p>
+
+<h2>5. Prosedur</h2>
+
+<h3>5.1 Memulai hari</h3>
+<ol>
+  <li>Masuk ke SIGAP. Lihat <b>angka merah</b> di menu samping dan <b>lonceng notifikasi</b>: usulan outlet, tagihan, setoran, potongan, dan koreksi yang menunggu.</li>
+  <li>Buka <span class="btn">Ringkasan</span>: omzet bulan ini, kunjungan dibanding target, outlet belum dikunjungi, dan outlet belum dibayar. Ketuk angka untuk membuka laporannya.</li>
+  <li>Kerjakan dulu yang menunggu: usulan outlet (5.2), nota <b>Perlu dicek</b> (5.5), dan setoran yang belum diterima (5.7).</li>
+</ol>
+<div class="screens one"><figure><img src="gambar/sop-kantor/k01-ringkasan.jpg" alt="Ringkasan"><figcaption><b>Gambar 2.</b> Ringkasan: omzet, kunjungan, outlet belum dikunjungi, belum dibayar, performa sales, dan outlet paling aktif</figcaption></figure></div>
+
+<h3>5.2 Usulan outlet dari sales</h3>
+<ol>
+  <li>Buka <span class="btn">Outlet</span>. Usulan dari sales muncul di atas daftar (<b>Usulan outlet dari sales</b>), lengkap dengan pengusul, catatan, dan titik lokasi GPS.</li>
+  <li>Periksa apakah outlet itu sudah ada dengan nama lain. Bila sudah ada, <span class="btn">Tolak</span> dan tulis alasannya (misalnya "sudah ada sebagai Toko …").</li>
+  <li>Bila benar outlet baru, <span class="btn">Setujui</span>. Outlet langsung aktif dan muncul di HP sales pengusul.</li>
+</ol>
+<div class="screens one"><figure><img src="gambar/sop-kantor/k02-outlet.jpg" alt="Daftar outlet dengan usulan"><figcaption><b>Gambar 3.</b> Daftar outlet: usulan dari sales di atas, saringan, dan jumlah outlet per sales</figcaption></figure></div>
+
+<h3>5.3 Menambah dan mengubah outlet</h3>
+<ol>
+  <li><span class="btn">Outlet</span> → <span class="btn">Tambah outlet</span>. Saat mengetik nama, SIGAP menampilkan outlet bernama mirip di kecamatan yang sama. <b>Bila ada yang sama, jangan menambah</b>; buka outlet yang sudah ada.</li>
+  <li>Isi jenis outlet, kabupaten/kota, kecamatan, alamat, nomor WhatsApp, dan <b>cara jual</b> (titip jual, beli langsung, atau tempo).</li>
+  <li><b>Titik lokasi</b> (dianjurkan): ketuk peta, <span class="btn">Pakai lokasi saya (GPS)</span>, atau tempel koordinat dari Google Maps. Tanpa titik, sales tidak mendapat tombol Petunjuk arah.</li>
+  <li>Atur <b>sales penanggung jawab</b> dari halaman <span class="btn">Detail</span> outlet. Pindah tugas wajib diberi alasan.</li>
+  <li>Saringan <b>Belum ada sales</b> di daftar outlet menunjukkan outlet yang belum ditugaskan; tugaskan segera.</li>
+  <li>Outlet dobel yang terlanjur ada digabung dari halaman outlet → <span class="btn">Gabungkan</span>. Riwayatnya pindah ke outlet yang dipertahankan.</li>
+</ol>
+<div class="screens one"><figure><img src="gambar/sop-kantor/k11-peta.jpg" alt="Peta outlet"><figcaption><b>Gambar 4.</b> Peta outlet: sebaran outlet yang sudah punya titik lokasi, dengan saringan per sales dan cara jual</figcaption></figure></div>
+
+<h3>5.4 Produk, harga, dan potongan</h3>
+<ol>
+  <li><span class="btn">Produk</span> → <span class="btn">Tambah produk</span>: kode, nama, kategori, satuan, harga jual, stok minimum gudang, <b>nomor BPOM</b>, dan nama lain (nama di Excel lama). Foto produk ditambahkan dari halaman Detail.</li>
+  <li>Perubahan harga hanya berlaku untuk transaksi berikutnya; nota lama tidak berubah.</li>
+  <li><span class="btn">Potongan</span> → <span class="btn">Tambah potongan</span>: per jenis outlet, per produk, atau khusus satu outlet. Potongan yang paling khusus yang dipakai.</li>
+  <li>Potongan baru berstatus <b>Menunggu persetujuan</b> sampai disetujui Pimpinan. Beri tahu Pimpinan bila mendesak.</li>
+  <li><span class="btn">Daftar harga</span> menampilkan harga per jenis outlet setelah potongan; bisa dicetak untuk sales atau outlet.</li>
+</ol>
+<div class="screens one"><figure><img src="gambar/sop-kantor/k07-potongan.jpg" alt="Daftar potongan"><figcaption><b>Gambar 5.</b> Potongan: yang berlaku, yang menunggu persetujuan Pimpinan, dan tombol Batalkan atau Hentikan</figcaption></figure></div>
+
+<h3>5.5 Memeriksa nota kunjungan</h3>
+<ol>
+  <li><span class="btn">Kunjungan</span> berisi semua nota dari HP sales. Saring per sales, jenis, status, atau tanggal.</li>
+  <li>Nota bertanda <b>Perlu dicek</b> berarti angkanya berbeda dengan server (misalnya outlet dikunjungi dua sales, atau stok di HP sudah usang).</li>
+  <li>Selesaikan dari <span class="btn">Koreksi</span> → <span class="btn">Perlu dicek</span>: pilih <span class="btn">Pakai data server</span>, <span class="btn">Pakai data HP</span>, atau <span class="btn">Sesuaikan manual</span>. Tanyakan ke sales bila ragu.</li>
+  <li>Bagian <b>HP yang belum mengirim semua data</b> di layar Koreksi menunjukkan sales yang masih menyimpan nota di HP; ingatkan mereka mencari sinyal.</li>
+</ol>
+<div class="screens">
+  <figure><img src="gambar/sop-kantor/k03-kunjungan.jpg" alt="Kunjungan dan penjualan"><figcaption><b>Gambar 6.</b> Kunjungan &amp; penjualan, dengan saringan <b>Perlu dicek saja</b></figcaption></figure>
+  <figure><img src="gambar/sop-kantor/k08-koreksi.jpg" alt="Koreksi"><figcaption><b>Gambar 7.</b> Koreksi: nota perlu dicek dan HP yang belum mengirim data</figcaption></figure>
+</div>
+
+<h3>5.6 Tagihan dan penagihan</h3>
+<ol>
+  <li><span class="btn">Tagihan</span> → <span class="btn">Belum dibayar</span>: tagihan per outlet, yang paling lama menunggu di atas. Saring per sales atau <span class="btn">Lewat jatuh tempo</span>.</li>
+  <li>Untuk petugas penagih yang tidak memakai aplikasi: <span class="btn">Cetak daftar</span> atau <span class="btn">Kirim lewat WhatsApp</span>.</li>
+  <li>Mencatat pembayaran (transfer, atau hasil petugas penagih): <span class="btn">Buka</span> tagihan → isi <b>Jumlah</b>, pilih <span class="btn">Tunai</span> atau <span class="btn">Transfer</span>, tanggal bayar, dan catatan → <span class="btn">Simpan pembayaran</span>.</li>
+  <li><b>Transfer dicatat hanya setelah uangnya terlihat di mutasi rekening.</b></li>
+  <li>Dari detail tagihan, kartu outlet dan sales menyediakan tombol pengingat WhatsApp ke outlet.</li>
+</ol>
+<div class="screens">
+  <figure><img src="gambar/sop-kantor/k04-tagihan.jpg" alt="Tagihan belum dibayar"><figcaption><b>Gambar 8.</b> Tagihan belum dibayar, dengan tanda <b>Lewat jatuh tempo</b></figcaption></figure>
+  <figure><img src="gambar/sop-kantor/k05-tagihan-detail.jpg" alt="Detail tagihan"><figcaption><b>Gambar 9.</b> Detail tagihan dan form <b>Catat pembayaran</b></figcaption></figure>
+</div>
+
+<h3>5.7 Setoran sales</h3>
+<ol>
+  <li><span class="btn">Tagihan</span> → <span class="btn">Setoran sales</span>. Bagian <b>Menunggu disetor</b> menampilkan uang tunai yang dibawa tiap sales dan jumlah pembayarannya.</li>
+  <li>Hitung uang tunai yang diserahkan sales di depan sales.</li>
+  <li>Bila jumlahnya sama: <span class="btn">Uang diterima</span>.</li>
+  <li>Bila berbeda: <span class="btn">Jumlahnya beda…</span>, isi jumlah yang diterima dan catatan penyebabnya. Selisihnya tercatat (<b>Ada selisih</b>) dan terlihat di riwayat setoran.</li>
+</ol>
+<div class="screens one"><figure><img src="gambar/sop-kantor/k06-setoran.jpg" alt="Setoran sales"><figcaption><b>Gambar 10.</b> Setoran sales: menunggu disetor dan riwayat setoran, termasuk yang ada selisih</figcaption></figure></div>
+
+<h3>5.8 Memperbaiki kesalahan</h3>
+<table>
+  <tr><th style="width:36%">Kesalahan</th><th>Yang dilakukan</th></tr>
+  <tr><td>Angka di nota salah, sudah lewat hari</td><td>Buka nota → <span class="btn">Ajukan koreksi</span> dengan alasan. Bila diatur, menunggu persetujuan Pimpinan.</td></tr>
+  <tr><td>Nota tidak seharusnya ada</td><td><span class="btn">Batalkan nota</span> dengan alasan. Nota tetap terlihat dicoret; stok dan tagihannya dibalik.</td></tr>
+  <tr><td>Pembayaran salah catat</td><td>Halaman tagihan → <span class="btn">Batalkan</span> pada pembayaran, lalu catat ulang yang benar.</td></tr>
+  <tr><td>Outlet atau produk dobel</td><td>Halaman outlet/produk → <span class="btn">Gabungkan</span>.</td></tr>
+  <tr><td>Terhapus tidak sengaja</td><td><span class="btn">Koreksi</span> → <span class="btn">Tempat sampah</span> → <span class="btn">Pulihkan</span> (selama masa simpan, bawaan 30 hari).</td></tr>
+  <tr><td>Impor Excel salah</td><td><span class="btn">Impor Excel</span> → <b>Riwayat impor</b> → <span class="btn">Batalkan impor</span>.</td></tr>
+</table>
+
+<h3>5.9 Pengguna dan peran</h3>
+<ol>
+  <li><span class="btn">Pengguna</span> → <span class="btn">Tambah pengguna</span>: nama, nomor HP, username, dan peran. <b>Kata sandi awal tampil sekali</b>; berikan langsung ke orangnya, bukan lewat grup.</li>
+  <li>Sales lupa kata sandi: tombol <span class="btn">Kata sandi</span> di baris pengguna.</li>
+  <li>Karyawan keluar: jadikan pengguna <b>Nonaktif</b> hari itu juga.</li>
+  <li><span class="btn">Peran &amp; izin</span> mengatur menu dan tindakan per peran. Ubah hanya atas persetujuan Pimpinan.</li>
+</ol>
+<div class="screens one"><figure><img src="gambar/sop-kantor/k10-pengguna.jpg" alt="Pengguna"><figcaption><b>Gambar 11.</b> Daftar pengguna: peran, status, terakhir masuk, serta tombol Ubah dan Kata sandi</figcaption></figure></div>
+
+<h3>5.10 Pengaturan</h3>
+<ol>
+  <li><span class="btn">Pengaturan</span> berisi aturan kerja: batas saran tagih, tempo, pengingat jatuh tempo, batas tarik ED, cek ED, siklus kunjungan, foto form wajib, persetujuan, batas perbaikan langsung, data dan logo di nota, serta daftar pilihan.</li>
+  <li><b>Ubah aturan hanya setelah disetujui Pimpinan</b>, lalu tekan <span class="btn">Simpan</span> di bilah bawah. Perubahan berlaku mulai transaksi berikutnya; HP sales menerimanya saat terhubung.</li>
+  <li>Beri tahu sales bila aturan yang mereka rasakan berubah (misalnya batas saran tagih atau foto form wajib), dan perbarui SOP-SLS-01 bila perlu.</li>
+</ol>
+<div class="screens one"><figure><img src="gambar/sop-kantor/k09-pengaturan.jpg" alt="Pengaturan"><figcaption><b>Gambar 12.</b> Pengaturan: setiap aturan menyebut nilai awalnya</figcaption></figure></div>
+
+<h3>5.11 Laporan dan impor Excel</h3>
+<ol>
+  <li><span class="btn">Laporan</span>: pilih laporan, atur saringan (bulan, sales, kabupaten, jenis outlet), lalu <span class="btn">Excel</span> atau <span class="btn">Cetak / PDF</span>.</li>
+  <li><span class="btn">Impor Excel</span> untuk memasukkan data lama atau data massal; ikuti Panduan Migrasi Data. Baris yang <b>mirip</b> diperiksa dulu: <b>Gabung</b>, <b>Lewati</b>, atau impor sebagai data baru.</li>
+</ol>
+<div class="screens one"><figure><img src="gambar/sop-kantor/k12-laporan.jpg" alt="Laporan"><figcaption><b>Gambar 13.</b> Menu laporan: analitik, laporan bulanan, dan gudang</figcaption></figure></div>
+
+<div style="break-inside: avoid">
+<h2>6. Jadwal kerja</h2>
+<table class="sched">
+  <tr><th>Waktu</th><th>Pekerjaan</th></tr>
+  <tr><td>Setiap hari</td><td>Cek angka merah dan lonceng · proses usulan outlet · selesaikan nota Perlu dicek · catat pembayaran transfer · terima setoran sales</td></tr>
+  <tr><td>Setiap minggu</td><td>Kirim daftar tagihan <b>Lewat jatuh tempo</b> ke petugas penagih · cek laporan <b>Outlet belum dikunjungi</b> bersama sales · tugaskan outlet <b>Belum ada sales</b></td></tr>
+  <tr><td>Setiap bulan</td><td>Ekspor laporan bulanan untuk Pimpinan · periksa pengguna yang sudah tidak aktif · tinjau Tempat Sampah sebelum masa simpan habis</td></tr>
+</table>
+</div>
+
+<h2>7. Aturan wajib dan larangan</h2>
+<div class="two">
+  <div class="box note">
+    <p class="t">Wajib</p>
+    <ul>
+      <li>Memakai akun sendiri; keluar akun bila memakai komputer bersama.</li>
+      <li>Mencari outlet dan produk yang sudah ada sebelum menambah.</li>
+      <li>Mencatat pembayaran sesuai bukti (mutasi rekening atau uang yang dihitung).</li>
+      <li>Menulis alasan yang jelas saat menolak, membatalkan, atau mengoreksi.</li>
+      <li>Menindaklanjuti nota Perlu dicek paling lambat esok harinya.</li>
+    </ul>
+  </div>
+  <div class="box stop">
+    <p class="t">Dilarang</p>
+    <ul>
+      <li>Menandai <b>Uang diterima</b> sebelum uang dihitung.</li>
+      <li>Mengubah Pengaturan atau Peran &amp; izin tanpa persetujuan Pimpinan.</li>
+      <li>Membuat outlet atau produk dobel; gabungkan bila terlanjur.</li>
+      <li>Membagikan kata sandi pengguna lewat grup atau chat bersama.</li>
+      <li>Menghapus atau membatalkan data untuk "merapikan" angka tanpa alasan.</li>
+    </ul>
+  </div>
+</div>
+
+<h2>8. Bila ada masalah</h2>
+<table>
+  <tr><th style="width:38%">Masalah</th><th>Yang dilakukan</th></tr>
+  <tr><td>Kunjungan sales tidak muncul</td><td>Cek <span class="btn">Koreksi</span> → <b>HP yang belum mengirim semua data</b>; minta sales mencari sinyal dan membuka SIGAP.</td></tr>
+  <tr><td>Potongan tidak berlaku di nota</td><td>Cek statusnya di <span class="btn">Potongan</span>; mungkin masih menunggu persetujuan Pimpinan.</td></tr>
+  <tr><td>Sales lupa kata sandi</td><td><span class="btn">Pengguna</span> → <span class="btn">Kata sandi</span>.</td></tr>
+  <tr><td>"Terlalu banyak percobaan" saat masuk</td><td>Tunggu satu menit, lalu coba lagi.</td></tr>
+  <tr><td>Muncul "Versi baru SIGAP tersedia"</td><td>Tekan <span class="btn">Muat ulang</span>.</td></tr>
+  <tr><td>Data salah dan tidak tahu cara memperbaikinya</td><td>Jangan menghapus. Hubungi tim pengembang lewat <span class="btn">Bantuan</span>.</td></tr>
+</table>
+
+<h2>9. Ukuran keberhasilan</h2>
+<table>
+  <tr><th style="width:38%">Ukuran</th><th>Target</th></tr>
+  <tr><td>Usulan outlet</td><td>Diproses paling lambat 1 hari kerja</td></tr>
+  <tr><td>Nota Perlu dicek</td><td>Selesai paling lambat esok harinya</td></tr>
+  <tr><td>Setoran sales</td><td>Tercatat di hari setoran; selisih ditulis penyebabnya</td></tr>
+  <tr><td>Tagihan lewat jatuh tempo</td><td>Semua masuk daftar tagih mingguan</td></tr>
+  <tr><td>Data baku</td><td>Tidak ada outlet atau produk dobel baru; tidak ada outlet tanpa sales</td></tr>
+</table>
+<div class="box note"><span class="t">Catatan.</span> Target di atas adalah usulan awal untuk dibahas dengan Pimpinan. Angka aturan yang disebut di SOP ini adalah nilai bawaan Pengaturan; yang berlaku adalah yang tampil di aplikasi.</div>
+
+<div style="break-inside: avoid">
+<h2>10. Pengesahan</h2>
+<table class="sign">
+  <tr><th>Disusun</th><th>Diperiksa</th><th>Disetujui</th></tr>
+  <tr><td>Admin Kantor</td><td>Manager Marketing</td><td>Pimpinan</td></tr>
+</table>
+<table>
+  <tr><th style="width:16%">Versi</th><th style="width:24%">Tanggal</th><th>Perubahan</th></tr>
+  <tr><td>1.0</td><td>15 Desember 2026</td><td>Terbit pertama, sesuai SIGAP per 10 Desember 2026, dengan user journey dan tangkapan layar (data contoh fiktif)</td></tr>
+</table>
+</div>
+
+</body>
+</html>
