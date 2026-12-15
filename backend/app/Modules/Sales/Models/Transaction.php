@@ -8,6 +8,7 @@ use App\Modules\Billing\Models\Payment;
 use App\Modules\Outlet\Models\Outlet;
 use App\Modules\Sales\Enums\TransactionStatus;
 use App\Modules\Sales\Enums\TransactionType;
+use App\Modules\Subscription\Usage;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
@@ -26,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property string $outlet_id
  * @property int $sales_user_id
  * @property Carbon $transacted_at
+ * @property string|null $usage_month "2027-05": the month the subscription bills it in (doc 13 §5.2)
  * @property string $subtotal
  * @property string $discount_total
  * @property string $total
@@ -48,12 +50,31 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'client_uuid', 'number', 'type', 'outlet_id', 'sales_user_id', 'transacted_at',
     'subtotal', 'discount_total', 'total', 'status', 'needs_review', 'review_notes', 'client_payload', 'corrects_id',
+    'usage_month',
 ])]
 class Transaction extends Model
 {
     use HasUlids;
 
     protected $table = 'sls_transactions';
+
+    /**
+     * The subscription month is set once, when the nota is saved: a
+     * replacement keeps its original's month (billed once), a nota reaching
+     * the server after its month was locked goes to the first open month.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (Transaction $transaction) {
+            if ($transaction->usage_month !== null) {
+                return;
+            }
+            if ($transaction->corrects_id !== null) {
+                $transaction->usage_month = self::query()->whereKey($transaction->corrects_id)->value('usage_month');
+            }
+            $transaction->usage_month ??= Usage::monthFor($transaction->transacted_at);
+        });
+    }
 
     protected function casts(): array
     {
