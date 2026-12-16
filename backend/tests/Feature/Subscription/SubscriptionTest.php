@@ -364,3 +364,42 @@ it('tells the price of one more account on a per-account plan, and has no limit 
     $this->actingAs($this->manager)->getJson('/api/v1/subscription')
         ->assertJsonPath('data.accounts.areas.field.price', 200000);
 });
+
+it('previews a plan being filled in at this month\'s numbers, without saving it', function () {
+    nota('2027-05-02 09:00', [3000]);
+
+    $this->actingAs($this->developer)->postJson('/api/v1/subscription/plans/preview', [
+        'code' => '', 'name' => '', 'annual_months_charged' => 12, 'max_charge' => 600000,
+        'components' => [
+            ['type' => 'flat', 'label' => '', 'amount' => 550000],
+            ['type' => 'per_unit', 'label' => 'Kelebihan', 'metric' => 'unit_laku', 'amount' => 125, 'included_qty' => 2000],
+            ['type' => 'one_time', 'label' => 'Implementasi', 'amount' => 3000000],
+        ],
+    ])->assertOk()
+        ->assertJsonPath('data.metrics.unit_laku', 3000)
+        ->assertJsonPath('data.lines.0.label', 'Komponen 1')
+        ->assertJsonPath('data.lines.2.type', 'cap')
+        ->assertJsonPath('data.monthly', 600000)
+        ->assertJsonPath('data.one_time', 3000000);
+    expect(Plan::query()->where('code', 'pratinjau')->exists())->toBeFalse();
+
+    $this->actingAs($this->developer)->postJson('/api/v1/subscription/plans/preview', ['annual_months_charged' => 12, 'components' => [['type' => 'percent', 'label' => 'x']]])
+        ->assertUnprocessable()->assertJsonValidationErrors('components.0.metric');
+    $this->actingAs($this->manager)->postJson('/api/v1/subscription/plans/preview', [])->assertForbidden();
+});
+
+it('previews the first bills of a contract: trial credited, then the one-time fee, then a normal month', function () {
+    nota('2027-05-02 09:00', [2100]);
+    $plan = Plan::query()->where('code', 'pokok-unit-laku')->firstOrFail();
+
+    $this->actingAs($this->developer)->postJson('/api/v1/subscription/contracts/preview', [
+        'plan_id' => $plan->id, 'starts_month' => '2027-05', 'trial_until_month' => '2027-06', 'billing_cycle' => 'monthly',
+    ])->assertOk()
+        ->assertJsonPath('data.first_paid_month', '2027-07')
+        ->assertJsonCount(4, 'data.months')
+        ->assertJsonPath('data.months.0.trial', true)
+        ->assertJsonPath('data.months.0.amount', 0)
+        ->assertJsonPath('data.months.2.amount', 550000 + 100 * 125 + 3000000)
+        ->assertJsonPath('data.months.3.amount', 550000 + 100 * 125);
+    expect(Contract::query()->count())->toBe(0);
+});

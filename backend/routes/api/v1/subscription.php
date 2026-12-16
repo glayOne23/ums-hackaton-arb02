@@ -9,7 +9,9 @@ Route::middleware(['auth:sanctum', 'can:subscription.view'])->prefix('subscripti
     Route::get('months/{month}/breakdown', [SubscriptionController::class, 'breakdown'])->where('month', '\d{4}-\d{2}');
     Route::middleware('can:subscription.manage')->group(function () {
         Route::post('plans', [SubscriptionController::class, 'savePlan']);
+        Route::post('plans/preview', [SubscriptionController::class, 'previewPlan']);
         Route::post('contracts', [SubscriptionController::class, 'saveContract']);
+        Route::post('contracts/preview', [SubscriptionController::class, 'previewContract']);
         Route::post('months/{month}/close', [SubscriptionController::class, 'close'])->where('month', '\d{4}-\d{2}');
     });
 });
