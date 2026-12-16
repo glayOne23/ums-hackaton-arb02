@@ -8,7 +8,9 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import { ApiError } from '@/lib/api/client'
+import { cn } from '@/lib/utils'
 import { monthLabel, shiftMonth } from '@/lib/month'
+import { usageLevel, usageText } from '../accounts'
 import { type Contract, type Cycle, type SubscriptionInfo, useSaveContract } from '../api'
 import { basisPointsToPercent, componentText, optionalNumber, percentToBasisPoints } from '../format'
 import { NumberField, PlanLimits } from './shared'
@@ -28,13 +30,16 @@ export function ContractCard({ info }: { info: SubscriptionInfo }) {
       }
     >
       {info.contract ? (
-        <ContractSummary contract={info.contract} info={info} />
+        <>
+          <ContractSummary contract={info.contract} info={info} />
+          <LimitsUsage contract={info.contract} info={info} />
+        </>
       ) : (
         <p className="text-muted-foreground">Belum ada kontrak yang berlaku bulan ini.</p>
       )}
       {upcoming.map((c) => (
         <div key={c.id} className="rounded-md bg-info-soft px-3 py-2 text-info-text">
-          Mulai {monthLabel(c.starts_month)}: paket {c.plan.name}
+          Mulai {monthLabel(c.starts_month)}: {c.plan.name}
           {c.trial_until_month && `, gratis sampai ${monthLabel(c.trial_until_month)}`}
         </div>
       ))}
@@ -62,8 +67,7 @@ function ContractSummary({ contract, info }: { contract: Contract; info: Subscri
   return (
     <div className="flex flex-col gap-2">
       <p>
-        Paket <strong>{plan.name}</strong> sejak {monthLabel(contract.starts_month)} ·{' '}
-        {info.cycles[contract.billing_cycle]}
+        <strong>{plan.name}</strong> sejak {monthLabel(contract.starts_month)} · {info.cycles[contract.billing_cycle]}
         {contract.trial_until_month && ` · gratis sampai ${monthLabel(contract.trial_until_month)}`}
         {contract.ends_month && ` · berakhir ${monthLabel(contract.ends_month)}`}
         {contract.min_term_months > 0 && ` · kontrak minimal ${contract.min_term_months} bulan`}
@@ -83,6 +87,61 @@ function ContractSummary({ contract, info }: { contract: Contract; info: Subscri
         </p>
       )}
       {contract.note && <p className="text-sm text-muted-foreground">Catatan: {contract.note}</p>}
+    </div>
+  )
+}
+
+const LEVEL = {
+  ok: 'border-border',
+  near: 'border-warning bg-warning-soft text-warning-text',
+  full: 'border-warning bg-warning-soft text-warning-text',
+  over: 'border-danger bg-danger-soft text-danger-text',
+} as const
+
+const LEVEL_TEXT = {
+  ok: '',
+  near: 'Hampir mencapai batas',
+  full: 'Batas tercapai',
+  over: 'Melebihi batas paket',
+} as const
+
+/** What is in use against the plan's limits; accounts past a limit are refused on the Pengguna screen */
+function LimitsUsage({ contract, info }: { contract: Contract; info: SubscriptionInfo }) {
+  const limits = (contract.plan.entitlements?.limits ?? {}) as Record<string, number | null | undefined>
+  const { field, office } = info.accounts.areas
+  const rows = [
+    { label: 'Akun lapangan aktif', used: field.used, limit: field.limit, watched: false },
+    { label: 'Akun kantor aktif', used: office.used, limit: office.limit, watched: false },
+    { label: 'Semua pengguna aktif', used: info.accounts.total.used, limit: info.accounts.total.limit, watched: false },
+    {
+      label: 'Outlet aktif',
+      used: info.current.metrics.outlet_aktif ?? 0,
+      limit: limits.outlet_aktif ?? null,
+      watched: true,
+    },
+    { label: 'Gudang', used: info.current.metrics.gudang ?? 0, limit: limits.gudang ?? null, watched: true },
+  ].filter((row) => row.limit !== null)
+  if (rows.length === 0) return null
+
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className="font-semibold">Batas paket</h3>
+      <ul className="grid gap-2 sm:grid-cols-3">
+        {rows.map((row) => {
+          const level = usageLevel(row.used, row.limit)
+          return (
+            <li key={row.label} className={cn('rounded-md border px-3 py-2', LEVEL[level])}>
+              <span className="block text-sm">{row.label}</span>
+              <strong className="text-lg tabular-nums">{usageText(row.used, row.limit)}</strong>
+              {level !== 'ok' && <span className="block text-sm">{LEVEL_TEXT[level]}</span>}
+            </li>
+          )
+        })}
+      </ul>
+      <p className="text-sm text-muted-foreground">
+        Bila batas akun tercapai, akun baru tidak bisa ditambahkan atau diaktifkan lagi di layar Pengguna. Outlet dan
+        gudang dipantau saja.
+      </p>
     </div>
   )
 }

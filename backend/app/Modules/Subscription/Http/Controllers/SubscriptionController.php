@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Modules\Import\Exports\TableExport;
 use App\Modules\Sales\Enums\TransactionStatus;
 use App\Modules\Sales\Models\Transaction;
+use App\Modules\Subscription\AccountLimits;
 use App\Modules\Subscription\Actions\CloseUsageMonth;
 use App\Modules\Subscription\Actions\SaveContract;
 use App\Modules\Subscription\Actions\SavePlan;
@@ -28,7 +29,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  */
 class SubscriptionController extends Controller
 {
-    public function show(Usage $usage, RatingEngine $engine): JsonResponse
+    public function show(Usage $usage, RatingEngine $engine, AccountLimits $limits): JsonResponse
     {
         $months = [];
         $cursor = now()->startOfMonth();
@@ -57,11 +58,18 @@ class SubscriptionController extends Controller
                 ...$engine->compare($plan, $current['metrics']),
             ])->sortBy(fn (array $row) => $row['monthly'] + $row['yearly_per_month'])->values(),
             'plans' => $canManage ? $plans->map(fn (Plan $plan) => $this->presentPlan($plan)) : [],
+            // Active accounts against the plan's limits (Pengguna screen refuses past them)
+            'accounts' => $limits->summary(),
             'metrics' => Metrics::ALL,
             'component_types' => PlanComponent::TYPES,
             'cycles' => Contract::CYCLES,
             'can_manage' => $canManage,
         ]]);
+    }
+
+    public function accounts(AccountLimits $limits): JsonResponse
+    {
+        return response()->json(['data' => $limits->summary()]);
     }
 
     public function savePlan(Request $request, SavePlan $save): JsonResponse

@@ -6,7 +6,10 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
+import { accountVerdict } from '@/features/subscription/accounts'
+import { type AccountArea, useAccountLimits } from '@/features/subscription/api'
 import { ApiError } from '@/lib/api/client'
+import { cn } from '@/lib/utils'
 import { generatePassword, useRoles, useSaveUser } from '../api'
 import type { UserInput, UserItem } from '../types'
 import { Credentials } from './Credentials'
@@ -36,6 +39,7 @@ export function UserSheet({
 function UserForm({ user, onDone }: { user: UserItem | null; onDone: () => void }) {
   const roles = useRoles()
   const save = useSaveUser()
+  const limits = useAccountLimits()
   const [form, setForm] = useState<UserInput>(() => ({
     name: user?.name ?? '',
     username: user?.username ?? '',
@@ -49,6 +53,23 @@ function UserForm({ user, onDone }: { user: UserItem | null; onDone: () => void 
   const errors = save.error instanceof ApiError ? save.error.fieldErrors : {}
   const formError = save.error && Object.keys(errors).length === 0 ? save.error.message : null
   const set = <K extends keyof UserInput>(key: K, value: UserInput[K]) => setForm((f) => ({ ...f, [key]: value }))
+
+  // Where the account counts under the subscription plan, before and after this change
+  const areaOf = (names: string[], active: boolean): AccountArea | null => {
+    if (!active || names.length === 0) return null
+    const areas = roles.data?.data.filter((r) => names.includes(r.name)).map((r) => r.area) ?? []
+    return areas.includes('field') ? 'field' : 'office'
+  }
+  const verdict = accountVerdict(
+    limits.data,
+    user
+      ? areaOf(
+          user.roles.map((r) => r.name),
+          user.is_active,
+        )
+      : null,
+    areaOf(form.roles, form.is_active ?? true),
+  )
 
   if (created && form.password) {
     return (
@@ -195,12 +216,28 @@ function UserForm({ user, onDone }: { user: UserItem | null; onDone: () => void 
         </div>
       )}
 
+      {verdict.kind !== 'none' && (
+        <p
+          role={verdict.kind === 'blocked' ? 'alert' : undefined}
+          className={cn(
+            'rounded-md px-3 py-2',
+            verdict.kind === 'blocked' ? 'bg-warning-soft text-warning-text' : 'bg-info-soft text-info-text',
+          )}
+        >
+          {verdict.message}
+        </p>
+      )}
       {formError && (
         <p role="alert" className="text-danger-text">
           {formError}
         </p>
       )}
-      <Button type="submit" size="cta" className="sm:h-10 sm:w-auto sm:self-end" disabled={save.isPending}>
+      <Button
+        type="submit"
+        size="cta"
+        className="sm:h-10 sm:w-auto sm:self-end"
+        disabled={save.isPending || verdict.kind === 'blocked'}
+      >
         {save.isPending && <LoaderCircle className="size-5 animate-spin" aria-hidden />}
         {user ? 'Simpan perubahan' : 'Tambah pengguna'}
       </Button>

@@ -1,6 +1,8 @@
 import { CircleCheck, CircleMinus, KeyRound, Pencil, Plus, Search, UsersRound } from 'lucide-react'
 import { useDeferredValue, useState } from 'react'
 import { ErrorState } from '@/components/common/ErrorState'
+import { useAccountLimits } from '@/features/subscription/api'
+import { AccountLimitsBar } from '@/features/subscription/components/AccountLimitsBar'
 import { EmptyState, FilterBar, PageHeader } from '@/components/common/PageHeader'
 import { Pagination } from '@/components/common/Pagination'
 import { usePagedItems } from '@/lib/pagination'
@@ -32,6 +34,7 @@ export function UserList() {
   const users = useUsers(deferred)
   const paged = usePagedItems(users.data)
   const roles = useRoles()
+  const limits = useAccountLimits()
   const [editing, setEditing] = useState<UserItem | null>(null)
   const [formOpen, setFormOpen] = useState(false)
   const [resetting, setResetting] = useState<UserItem | null>(null)
@@ -55,6 +58,7 @@ export function UserList() {
         }
       />
       <AccessTabs />
+      <AccountLimitsBar summary={limits.data} />
 
       <FilterBar>
         <div className="relative lg:w-80">

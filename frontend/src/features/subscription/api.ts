@@ -100,6 +100,28 @@ export interface PlanComparison {
   one_time: number
 }
 
+export type AccountArea = 'field' | 'office'
+
+export interface AccountAreaLimit {
+  label: string
+  /** Active accounts now (the developer team never counts) */
+  used: number
+  /** The plan's limit; null = none */
+  limit: number | null
+  /** Rupiah per account a month on a per-account plan; 0 otherwise */
+  price: number
+  /** Accounts included before the price applies */
+  included: number
+}
+
+/** Active accounts against the plan of the contract in force */
+export interface AccountSummary {
+  plan: string | null
+  trial: boolean
+  areas: Record<AccountArea, AccountAreaLimit>
+  total: { used: number; limit: number | null }
+}
+
 export interface SubscriptionInfo {
   current: MonthUsage
   /** This month first, then up to 11 before it (months before the app was in use left out) */
@@ -109,6 +131,7 @@ export interface SubscriptionInfo {
   comparison: PlanComparison[]
   /** Developer team only: the latest version of every plan */
   plans: Plan[]
+  accounts: AccountSummary
   metrics: Record<MetricKey, MetricInfo>
   component_types: Record<ComponentType, string>
   cycles: Record<Cycle, string>
@@ -167,6 +190,18 @@ export function useSaveContract() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: KEY })
     },
+  })
+}
+
+/**
+ * Limits and cost of accounts, for the Pengguna screen. Kept under the access
+ * keys so it is fetched again whenever a user is saved.
+ */
+export function useAccountLimits(enabled = true) {
+  return useQuery({
+    queryKey: ['access', 'account-limits'] as const,
+    queryFn: ({ signal }) => api<{ data: AccountSummary }>('/subscription/accounts', { signal }).then((r) => r.data),
+    enabled,
   })
 }
 
