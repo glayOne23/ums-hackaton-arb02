@@ -387,6 +387,8 @@ Catatan aturan:
 
 ### 5.9 Halaman Langganan (perluasan `SubscriptionView.tsx`)
 
+> **Sudah dibangun (16 Des 2026).** Untuk tim pengembang, halaman dibagi menjadi tab Ringkasan, Kontrak, Paket, dan Panduan. Ada kartu "Langkah pengaturan" dengan status setiap langkah. Form kontrak dan form paket dibuat bertahap (1–4), dengan penjelasan setiap jenis komponen dan contoh angka. Langkah terakhir menampilkan pratinjau tagihan yang dihitung server (`POST /subscription/plans/preview`, `POST /subscription/contracts/preview`) dengan aturan yang sama seperti tagihan sebenarnya, sebelum disimpan.
+
 Untuk Pimpinan:
 
 1. **Bulan berjalan**: meteran live per komponen paket, misalnya "1.240 dari 2.000 unit termasuk", dan perkiraan tagihan.
