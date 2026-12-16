@@ -1,6 +1,6 @@
 # 13 — Rancangan Model Bisnis Fleksibel (Mesin Tarif Langganan)
 
-Tanggal: 15 Desember 2026 · Status: Tahap 0 dan 1 sudah dibangun (ADR 0005, 0006), Tahap 2–3 usulan · Terkait: ADR 0004, ADR 0005, ADR 0006, dokumen 10 §5.9a, seri dokumen "Skema Bisnis 1–5 SIGAP"
+Tanggal: 15 Desember 2026 · Status: Tahap 0 dan 1 sudah dibangun (ADR 0005, 0006); Tahap 2 sebagian (batas akun); Tahap 3 usulan · Terkait: ADR 0004, ADR 0005, ADR 0006, dokumen 10 §5.9a, seri dokumen "Skema Bisnis 1–5 SIGAP"
 
 Dokumen ini punya dua bagian:
 
@@ -442,7 +442,7 @@ Pilihan B menjaga isolasi data antarmitra (penting untuk kepercayaan dan UU PDP)
 |---|---|---|---|---|
 | 0. Perbaikan cepat (**dibangun 15 Des 2026**, ADR 0005) | Sebelum final 21–22 Des 2026 | `max_charge` di `sub_tariffs`; abaikan nota hasil impor; kolom `usage_month` + isi saat nota disimpan; unduhan Excel rincian nota per bulan; 6 tes baru | **Skema 3 siap penuh untuk demo** | 1–2 hari |
 | 1. Mesin tarif (**dibangun 16 Des 2026**, ADR 0006) | Januari 2027 (masa pilot) | `Metrics` (7 metrik) + `sub_active_days`; `sub_plans`, `sub_plan_components`, `sub_contracts`; `RatingEngine`; baris tagihan `sub_usage_lines` + `metrics` di `sub_usage_months`; tarif lama dipindah menjadi paket `tarif-lama`; layar paket, kontrak, dan perbandingan paket (simulasi, semula tahap 2) | Skema 1–5 secara tagihan (skema 5 tanpa berkas lisensi) | 6–8 hari |
-| 2. Hak dan status | Februari–Maret 2027 | Entitlements (batas + modul ke Flags); status akun + `EnsureWritable`; `sub_payments`; kredit/penyesuaian; ADR 0007 | Semua aturan umum di dokumen skema (pilot, telat, baca-saja, SLA) | 5–6 hari |
+| 2. Hak dan status | Februari–Maret 2027 | **Sudah dibangun 15 Des 2026:** batas akun lapangan, kantor, dan total pengguna di layar Pengguna (`Subscription\AccountLimits`, dicek di `SaveUser`), info biaya satu akun lagi pada paket per akun, panel "Batas paket" di halaman Langganan (peringatan mulai 80%). **Belum:** batas outlet dan gudang (baru dipantau), modul per paket ke Flags; status akun + `EnsureWritable`; `sub_payments`; kredit/penyesuaian; ADR 0007 | Semua aturan umum di dokumen skema (pilot, telat, baca-saja, SLA) | 5–6 hari |
 | 3. Banyak mitra | Setelah ada 3+ mitra | Skrip instans per mitra (pilihan B); Portal Penyedia; berkas lisensi Ed25519 | Skema 5 di server mitra; proyeksi biaya per mitra | 8–10 hari |
 
 Setiap tahap mengikuti konvensi repo: migrasi dengan prefix `sub_`, scope commit `subscription`, tes Pest di `tests/Feature/Subscription`, dan dokumen 10 §5.9a diperbarui.

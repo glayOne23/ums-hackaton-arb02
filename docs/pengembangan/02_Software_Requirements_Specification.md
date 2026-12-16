@@ -157,6 +157,7 @@ Setiap laporan bisa difilter per bulan, sales, kabupaten, dan jenis outlet, lalu
 | LG-03 | Bulan yang sudah lewat dikunci setiap tanggal 1, beserta baris tagihannya; koreksi, paket, atau kontrak baru tidak mengubah tagihan bulan yang sudah dikunci | S |
 | LG-04 | Pimpinan melihat pemakaian, tagihan per baris, kontrak, perbandingan paket untuk bulan berjalan, dan bisa mengunduh rincian nota per bulan (menu Langganan). Hanya tim pengembang yang mengatur paket dan kontrak; akunnya dibuat lewat server dan tidak tampil di layar Pengguna mitra (ADR 0004) | S |
 | LG-05 | Kontrak menyimpan versi paket, bulan mulai, uji coba gratis, cara bayar (bulanan atau tahunan di muka), masa kontrak minimal, dan harga khusus per komponen. Bulan uji coba dihitung lalu dibebaskan; biaya sekali ditagih di bulan berbayar pertama | S |
+| LG-06 | Batas akun paket ditegakkan di layar Pengguna: menambah atau mengaktifkan lagi akun lapangan, akun kantor, atau total pengguna di atas batas paket ditolak dengan pesan jelas (tombol tetap tampil); pada paket per akun, biaya satu akun lagi ditampilkan sebelum disimpan. Nota dari HP tidak pernah ditolak karena batas | S |
 
 ### 3.9 Impor & ekspor (IE)
 

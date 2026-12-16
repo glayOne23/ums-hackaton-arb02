@@ -204,7 +204,7 @@ Perubahan harga hanya berlaku untuk transaksi berikutnya. Nota lama tidak beruba
 
 ### Pengguna dan peran
 
-- **Pengguna → Tambah pengguna:** nama, nomor HP, username, dan peran. Kata sandi awal ditampilkan sekali; berikan ke orangnya.
+- **Pengguna → Tambah pengguna:** nama, nomor HP, username, dan peran. Kata sandi awal ditampilkan sekali; berikan ke orangnya. Di atas daftar terlihat jumlah akun aktif terhadap batas paket langganan. Bila batas akun lapangan atau kantor sudah tercapai, akun baru tidak bisa disimpan: nonaktifkan akun yang tidak dipakai, atau minta tim SIGAP menaikkan paket. Pada paket per akun, biaya satu akun lagi tampil sebelum disimpan.
 - Tombol **Kata sandi** di baris pengguna mengganti kata sandi.
 - Bagian **Peran dan hak akses** di bawah daftar menjelaskan tugas tiap peran dan menu yang boleh dibuka.
 - **Peran & izin:** centang izin per peran, atau buat peran baru (misalnya "Kepala Gudang") dengan menyalin peran lain.
@@ -263,7 +263,7 @@ Admin kantor membuka menu ini dari profil outlet (tab **Stok titipan → Lihat k
 - **Akurasi cek ED** (Laporan → Gudang): seberapa sering catatan ED cocok dengan hitungan sales di rak dan di bawaan. Akurasi rendah berarti kebiasaan "ED lama di depan" perlu diingatkan.
 - **Peta outlet:** sebaran outlet per sales, wilayah, dan cara jual (lihat bagian Admin Kantor).
 - **Laporan:** pilih laporan, atur saringan (bulan, sales, kabupaten, jenis outlet), lalu **Excel** atau **Cetak / PDF**.
-- **Langganan:** pemakaian aplikasi bulan ini (nota, unit laku, omzet, pengguna aktif, outlet aktif), perkiraan tagihan per baris menurut paket di kontrak, perbandingan dengan paket lain, dan riwayat 12 bulan. Tombol **Rincian** mengunduh daftar nota yang dihitung dalam Excel. Angka bulan lalu dikunci setiap tanggal 1, jadi koreksi sesudahnya tidak mengubah tagihan. Paket dan kontrak diatur oleh tim pengembang sesuai kesepakatan.
+- **Langganan:** pemakaian aplikasi bulan ini (nota, unit laku, omzet, pengguna aktif, outlet aktif), perkiraan tagihan per baris menurut paket di kontrak, perbandingan dengan paket lain, dan riwayat 12 bulan. Tombol **Rincian** mengunduh daftar nota yang dihitung dalam Excel. Angka bulan lalu dikunci setiap tanggal 1, jadi koreksi sesudahnya tidak mengubah tagihan. Paket dan kontrak diatur oleh tim pengembang sesuai kesepakatan. Bagian **Batas paket** menunjukkan jumlah akun, outlet, dan gudang terhadap batas paket.
 - **Persetujuan** (notifikasi lonceng dan menu **Koreksi → Menunggu persetujuan**): potongan baru, penyesuaian opname, koreksi dan pembatalan nota, serta pembatalan pembayaran dan dokumen gudang yang lewat batas waktu. Tekan **Setujui**, atau **Tolak** dengan catatan untuk pengaju.
 
 ---
