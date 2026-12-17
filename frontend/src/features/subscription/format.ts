@@ -1,5 +1,5 @@
 import { formatCurrency, formatDiscountPercent, formatNumber } from '@/lib/format'
-import type { BillLine, MetricKey, PlanComponent, SubscriptionInfo } from './api'
+import type { BillLine, MetricKey, Plan, PlanComponent, SubscriptionInfo } from './api'
 
 /** Wording of usage, bill lines, and plan components on the Langganan screen. */
 
@@ -70,4 +70,10 @@ export function percentToBasisPoints(value: string): number | null {
 /** 35 → "0,35" */
 export function basisPointsToPercent(bp: number): string {
   return String(bp / 100).replace('.', ',')
+}
+
+/** Plans in the order of the business-model documents: skema 1, 2, …, then the rest by name */
+export function sortPlans(plans: Plan[]): Plan[] {
+  const scheme = (plan: Plan) => Number(/skema (\d+)/i.exec(plan.name)?.[1] ?? 99)
+  return [...plans].sort((a, b) => scheme(a) - scheme(b) || a.name.localeCompare(b.name, 'id'))
 }

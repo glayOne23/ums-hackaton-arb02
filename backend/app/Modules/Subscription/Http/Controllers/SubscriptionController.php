@@ -19,6 +19,7 @@ use App\Modules\Subscription\Rating\RatingEngine;
 use App\Modules\Subscription\Usage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -70,6 +71,49 @@ class SubscriptionController extends Controller
     public function accounts(AccountLimits $limits): JsonResponse
     {
         return response()->json(['data' => $limits->summary()]);
+    }
+
+    /**
+     * What a plan being filled in would bill, at this month's real numbers,
+     * before it is saved (doc 13 §5.9).
+     */
+    public function previewPlan(Request $request, SavePlan $save, RatingEngine $engine, Metrics $metrics): JsonResponse
+    {
+        $plan = $save->draft($request->all());
+        $usage = $metrics->measure(Usage::currentMonth());
+        $month = $engine->rate($plan, $usage, ['overrides' => [], 'yearly' => false, 'first' => false, 'anniversary' => false, 'trial' => false]);
+
+        return response()->json(['data' => [
+            'month' => Usage::currentMonth(),
+            'metrics' => $usage,
+            'lines' => $month['lines'],
+            ...$engine->compare($plan, $usage),
+        ]]);
+    }
+
+    /**
+     * The first bills of a contract being filled in, from its start until the
+     * month after its first paid month, at this month's real numbers.
+     */
+    public function previewContract(Request $request, SaveContract $save, RatingEngine $engine, Metrics $metrics): JsonResponse
+    {
+        $contract = $save->draft($request->all());
+        $usage = $metrics->measure(Usage::currentMonth());
+        $months = [];
+        $month = $contract->starts_month;
+        $last = Carbon::createFromFormat('!Y-m', $contract->firstPaidMonth())->addMonthNoOverflow()->format('Y-m');
+        while ($month <= $last && count($months) < 6) {
+            $bill = $engine->bill($contract, $usage, $month);
+            $months[] = ['month' => $month, 'trial' => $contract->isTrial($month), 'lines' => $bill['lines'], 'amount' => $bill['total']];
+            $month = Carbon::createFromFormat('!Y-m', $month)->addMonthNoOverflow()->format('Y-m');
+        }
+
+        return response()->json(['data' => [
+            'based_on' => Usage::currentMonth(),
+            'metrics' => $usage,
+            'first_paid_month' => $contract->firstPaidMonth(),
+            'months' => $months,
+        ]]);
     }
 
     public function savePlan(Request $request, SavePlan $save): JsonResponse

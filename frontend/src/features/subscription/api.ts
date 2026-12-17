@@ -1,4 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
 import { downloadFile } from '@/features/import/api'
 import { api } from '@/lib/api/client'
 
@@ -162,7 +163,64 @@ export interface ContractInput {
   note: string
 }
 
+/** What a plan being filled in would bill at this month's numbers */
+export interface PlanPreview {
+  month: string
+  metrics: Partial<Record<MetricKey, number>>
+  /** A normal month (no one-time or yearly fee) */
+  lines: BillLine[]
+  monthly: number
+  yearly_per_month: number
+  one_time: number
+}
+
+/** The first bills of a contract being filled in, at this month's numbers */
+export interface ContractPreview {
+  based_on: string
+  metrics: Partial<Record<MetricKey, number>>
+  first_paid_month: string
+  months: Array<{ month: string; trial: boolean; lines: BillLine[]; amount: number }>
+}
+
 const KEY = ['subscription'] as const
+
+/** The value, once it has stopped changing for a moment (previews ask the server while typing) */
+function useSettled<T>(value: T, delay = 500): T {
+  const key = JSON.stringify(value)
+  const [settled, setSettled] = useState(value)
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(JSON.parse(key) as T), delay)
+    return () => clearTimeout(timer)
+  }, [key, delay])
+  return settled
+}
+
+export function usePlanPreview(input: PlanInput) {
+  const settled = useSettled(input)
+  return useQuery<PlanPreview>({
+    queryKey: [...KEY, 'plan-preview', settled],
+    queryFn: ({ signal }) =>
+      api<{ data: PlanPreview }>('/subscription/plans/preview', { method: 'POST', body: settled, signal }).then(
+        (r) => r.data,
+      ),
+    placeholderData: keepPreviousData,
+    retry: false,
+  })
+}
+
+export function useContractPreview(input: ContractInput | null) {
+  const settled = useSettled(input)
+  return useQuery<ContractPreview>({
+    queryKey: [...KEY, 'contract-preview', settled],
+    queryFn: ({ signal }) =>
+      api<{ data: ContractPreview }>('/subscription/contracts/preview', { method: 'POST', body: settled, signal }).then(
+        (r) => r.data,
+      ),
+    enabled: settled !== null,
+    placeholderData: keepPreviousData,
+    retry: false,
+  })
+}
 
 export function useSubscription() {
   return useQuery({

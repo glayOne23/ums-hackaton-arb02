@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { formatCurrency, formatNumber } from '@/lib/format'
-import { downloadUsageBreakdown, type Plan } from '../api'
+import { type BillLine, downloadUsageBreakdown, type Plan, type SubscriptionInfo } from '../api'
+import { lineDetail } from '../format'
 
 export function PlanLimits({ plan }: { plan: Plan }) {
   if (plan.min_charge === null && plan.max_charge === null) return null
@@ -14,7 +15,7 @@ export function PlanLimits({ plan }: { plan: Plan }) {
     <p className="text-sm text-muted-foreground">
       {plan.min_charge !== null && `Tagihan bulanan minimal ${formatCurrency(plan.min_charge)}`}
       {plan.min_charge !== null && plan.max_charge !== null && ' · '}
-      {plan.max_charge !== null && `paling banyak ${formatCurrency(plan.max_charge)}`}
+      {plan.max_charge !== null && `Batas atas tagihan bulanan ${formatCurrency(plan.max_charge)}`}
     </p>
   )
 }
@@ -113,5 +114,52 @@ export function NumberField({
       )}
       <FieldError id={`${id}-error`} message={error} />
     </div>
+  )
+}
+
+/** Bill lines with how each was counted, and the total */
+export function BillLines({
+  lines,
+  total,
+  metrics,
+  caption,
+}: {
+  lines: BillLine[]
+  total: number
+  metrics: SubscriptionInfo['metrics']
+  caption: string
+}) {
+  return (
+    <table className="w-full text-left tabular-nums">
+      <caption className="sr-only">{caption}</caption>
+      <tbody className="divide-y divide-border">
+        {lines.map((line, i) => {
+          const detail = lineDetail(line, metrics)
+          return (
+            <tr key={i}>
+              <th scope="row" className="py-2 pr-4 font-normal">
+                {line.label}
+                {detail && <span className="block text-sm text-muted-foreground">{detail}</span>}
+              </th>
+              <td
+                className={
+                  line.amount < 0
+                    ? 'py-2 text-right whitespace-nowrap text-leaf-800'
+                    : 'py-2 text-right whitespace-nowrap'
+                }
+              >
+                {line.amount < 0 ? `− ${formatCurrency(-line.amount)}` : formatCurrency(line.amount)}
+              </td>
+            </tr>
+          )
+        })}
+        <tr>
+          <th scope="row" className="py-2 pr-4 font-semibold">
+            Total
+          </th>
+          <td className="py-2 text-right text-xl font-bold whitespace-nowrap text-leaf-800">{formatCurrency(total)}</td>
+        </tr>
+      </tbody>
+    </table>
   )
 }

@@ -1,4 +1,5 @@
 import { CreditCard, Lock, ReceiptText, Scale } from 'lucide-react'
+import { useState } from 'react'
 import { ErrorState } from '@/components/common/ErrorState'
 import { PageHeader } from '@/components/common/PageHeader'
 import { SectionCard } from '@/components/common/SectionCard'
@@ -6,9 +7,11 @@ import { formatCurrency, formatDate } from '@/lib/format'
 import { monthLabel } from '@/lib/month'
 import { type MetricKey, type MonthUsage, type SubscriptionInfo, useSubscription } from '../api'
 import { ContractCard } from './ContractCard'
+import type { SubscriptionTab } from '../guideText'
+import { GuideTab, HelpBox, SetupGuide } from './guide'
 import { PlansCard } from './PlansCard'
-import { lineDetail, metricValue } from '../format'
-import { BreakdownButton, Stat } from './shared'
+import { metricValue } from '../format'
+import { BillLines, BreakdownButton, Stat } from './shared'
 
 /**
  * Langganan (doc 13, ADR 0006): how much the app was used each month, the
@@ -29,16 +32,85 @@ export function SubscriptionView() {
         <div className="h-48 animate-pulse rounded-lg bg-muted motion-reduce:animate-none" />
       ) : info.isError ? (
         <ErrorState message={info.error.message} onRetry={() => info.refetch()} />
+      ) : info.data.can_manage ? (
+        <DeveloperView info={info.data} />
       ) : (
         <>
           <CurrentMonth info={info.data} />
           <ContractCard info={info.data} />
           <Comparison info={info.data} />
           <History info={info.data} />
-          {info.data.can_manage && <PlansCard info={info.data} />}
         </>
       )}
     </div>
+  )
+}
+
+const TABS: Array<{ id: SubscriptionTab; label: string }> = [
+  { id: 'ringkasan', label: 'Ringkasan' },
+  { id: 'kontrak', label: 'Kontrak' },
+  { id: 'paket', label: 'Paket' },
+  { id: 'panduan', label: 'Panduan' },
+]
+
+/** The developer team sets plans and contracts: split into tabs, with a setup guide */
+function DeveloperView({ info }: { info: SubscriptionInfo }) {
+  const [tab, setTab] = useState<SubscriptionTab>(info.contracts.length === 0 ? 'panduan' : 'ringkasan')
+
+  return (
+    <>
+      <div role="tablist" aria-label="Bagian langganan" className="flex flex-wrap gap-2">
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            id={`subscription-tab-${t.id}`}
+            aria-selected={tab === t.id}
+            aria-controls={`subscription-panel-${t.id}`}
+            onClick={() => setTab(t.id)}
+            className={`flex h-11 items-center rounded-full border px-4 font-medium whitespace-nowrap ${
+              tab === t.id ? 'choice-on' : 'choice'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div
+        role="tabpanel"
+        id={`subscription-panel-${tab}`}
+        aria-labelledby={`subscription-tab-${tab}`}
+        className="flex flex-col gap-6"
+      >
+        {tab === 'ringkasan' && (
+          <>
+            <SetupGuide info={info} onGo={setTab} compactWhenDone />
+            <CurrentMonth info={info} />
+            <Comparison info={info} />
+            <History info={info} />
+          </>
+        )}
+        {tab === 'kontrak' && (
+          <>
+            <HelpBox>
+              <p>
+                Kontrak menentukan paket yang dipakai mitra mulai bulan tertentu. Kontrak baru menggantikan yang lama
+                mulai bulan mulainya; bulan yang sudah dikunci tidak berubah.
+              </p>
+            </HelpBox>
+            <ContractCard info={info} />
+          </>
+        )}
+        {tab === 'paket' && <PlansCard info={info} />}
+        {tab === 'panduan' && (
+          <>
+            <SetupGuide info={info} onGo={setTab} />
+            <GuideTab info={info} />
+          </>
+        )}
+      </div>
+    </>
   )
 }
 
@@ -66,6 +138,17 @@ function CurrentMonth({ info }: { info: SubscriptionInfo }) {
           />
         ))}
       </dl>
+      <details className="rounded-md bg-slate-50 px-3 py-2">
+        <summary className="cursor-pointer font-medium">Apa arti angka-angka ini?</summary>
+        <ul className="mt-2 flex list-disc flex-col gap-1 pl-5 text-muted-foreground">
+          <li>Angka pemakaian dihitung langsung dari nota dan akun yang dipakai bulan ini.</li>
+          <li>Tagihan dihitung menurut paket di kontrak. Setiap baris menunjukkan cara hitungnya.</li>
+          <li>
+            Sampai akhir bulan angkanya masih bisa berubah. Tanggal 1 bulan berikutnya, angka dan tagihan dikunci.
+          </li>
+          <li>Tombol Unduh rincian berisi daftar nota yang dihitung, untuk dicocokkan sendiri.</li>
+        </ul>
+      </details>
       {usage.plan ? (
         <BillTable usage={usage} info={info} caption="Perkiraan tagihan sampai hari ini; berubah sampai akhir bulan" />
       ) : (
@@ -84,37 +167,7 @@ function BillTable({ usage, info, caption }: { usage: MonthUsage; info: Subscrip
         Paket langganan: <strong className="text-foreground">{usage.plan?.name}</strong>
         {usage.trial && ' · masa uji coba gratis'}
       </p>
-      <table className="w-full text-left tabular-nums">
-        <caption className="sr-only">{caption}</caption>
-        <tbody className="divide-y divide-border">
-          {usage.lines.map((line, i) => {
-            const detail = lineDetail(line, info.metrics)
-            return (
-              <tr key={i}>
-                <th scope="row" className="py-2 pr-4 font-normal">
-                  {line.label}
-                  {detail && <span className="block text-sm text-muted-foreground">{detail}</span>}
-                </th>
-                <td
-                  className={
-                    line.amount < 0
-                      ? 'py-2 text-right whitespace-nowrap text-leaf-800'
-                      : 'py-2 text-right whitespace-nowrap'
-                  }
-                >
-                  {line.amount < 0 ? `− ${formatCurrency(-line.amount)}` : formatCurrency(line.amount)}
-                </td>
-              </tr>
-            )
-          })}
-          <tr>
-            <th scope="row" className="py-2 pr-4 font-semibold">
-              Total
-            </th>
-            <td className="py-2 text-right text-2xl font-bold text-leaf-800">{formatCurrency(usage.amount)}</td>
-          </tr>
-        </tbody>
-      </table>
+      <BillLines lines={usage.lines} total={usage.amount} metrics={info.metrics} caption={caption} />
       <p className="text-sm text-muted-foreground">{caption}</p>
     </div>
   )

@@ -22,6 +22,60 @@ final class SaveContract
     /** @param  array<string, mixed>  $input */
     public function handle(array $input, User $actor): Contract
     {
+        [$data, $plan, $overrides] = $this->validated($input);
+        $start = $data['starts_month'];
+
+        $contract = Contract::query()->firstOrNew(['starts_month' => $start]);
+        $old = $contract->exists ? $contract->only(['plan_id', 'ends_month', 'trial_until_month', 'billing_cycle', 'min_term_months', 'overrides']) : null;
+        $contract->fill([...$this->attributes($data, $plan, $overrides), 'created_by' => $actor->id])->save();
+
+        activity('subscription')
+            ->causedBy($actor)
+            ->event($old === null ? 'created' : 'updated')
+            ->withProperties(['old' => $old, 'new' => $contract->only(['plan_id', 'ends_month', 'trial_until_month', 'billing_cycle', 'min_term_months', 'overrides'])])
+            ->log("Kontrak langganan mulai {$start}: {$plan->name}");
+
+        return $contract->load('plan.components');
+    }
+
+    /**
+     * The contract as it would be saved, not saved: for the preview of its
+     * first bills while the developer team fills the form.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    public function draft(array $input): Contract
+    {
+        [$data, $plan, $overrides] = $this->validated($input);
+        $contract = new Contract(['starts_month' => $data['starts_month'], ...$this->attributes($data, $plan, $overrides)]);
+
+        return $contract->setRelation('plan', $plan);
+    }
+
+    /**
+     * @param  array{ends_month?: string|null, trial_until_month?: string|null, billing_cycle: string, min_term_months?: int|null, note?: string|null}  $data
+     * @param  array<string, array<string, int>>  $overrides
+     * @return array<string, mixed>
+     */
+    private function attributes(array $data, Plan $plan, array $overrides): array
+    {
+        return [
+            'plan_id' => $plan->id,
+            'ends_month' => $data['ends_month'] ?? null,
+            'trial_until_month' => $data['trial_until_month'] ?? null,
+            'billing_cycle' => $data['billing_cycle'],
+            'min_term_months' => (int) ($data['min_term_months'] ?? 0),
+            'overrides' => $overrides ?: null,
+            'note' => $data['note'] ?? null,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array{0: array{plan_id: string, starts_month: string, ends_month?: string|null, trial_until_month?: string|null, billing_cycle: string, min_term_months?: int|null, overrides?: array<string, array{amount?: int|null, rate_bp?: int|null}>|null, note?: string|null}, 1: Plan, 2: array<string, array<string, int>>}
+     */
+    private function validated(array $input): array
+    {
         /** @var array{plan_id: string, starts_month: string, ends_month?: string|null, trial_until_month?: string|null, billing_cycle: string, min_term_months?: int|null, overrides?: array<string, array{amount?: int|null, rate_bp?: int|null}>|null, note?: string|null} $data */
         $data = Validator::make($input, [
             'plan_id' => ['required', 'string', Rule::exists('sub_plans', 'id')],
@@ -74,25 +128,6 @@ final class SaveContract
             throw ValidationException::withMessages($errors);
         }
 
-        $contract = Contract::query()->firstOrNew(['starts_month' => $start]);
-        $old = $contract->exists ? $contract->only(['plan_id', 'ends_month', 'trial_until_month', 'billing_cycle', 'min_term_months', 'overrides']) : null;
-        $contract->fill([
-            'plan_id' => $plan->id,
-            'ends_month' => $data['ends_month'] ?? null,
-            'trial_until_month' => $data['trial_until_month'] ?? null,
-            'billing_cycle' => $data['billing_cycle'],
-            'min_term_months' => (int) ($data['min_term_months'] ?? 0),
-            'overrides' => $overrides ?: null,
-            'note' => $data['note'] ?? null,
-            'created_by' => $actor->id,
-        ])->save();
-
-        activity('subscription')
-            ->causedBy($actor)
-            ->event($old === null ? 'created' : 'updated')
-            ->withProperties(['old' => $old, 'new' => $contract->only(['plan_id', 'ends_month', 'trial_until_month', 'billing_cycle', 'min_term_months', 'overrides'])])
-            ->log("Kontrak langganan mulai {$start}: {$plan->name}");
-
-        return $contract->load('plan.components');
+        return [$data, $plan, $overrides];
     }
 }
