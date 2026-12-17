@@ -1,0 +1,8 @@
+Ringkasan uji otomatis SIGAP (dihitung dari repo, 17 Desember 2026, commit 2f34951)
+
+Uji backend (Pest):        266 fungsi uji di 46 file (backend/tests)
+Uji end-to-end (Playwright): 70 skenario di 19 file (frontend/tests/e2e), dijalankan di ukuran HP dan desktop
+Uji unit frontend (Vitest): 14 file (frontend/tests/unit)
+Gladi demo otomatis:        frontend/tests/e2e/demo-scenario.spec.ts (7 langkah skenario uji penerimaan SRS §7)
+Pemeriksaan otomatis (CI):  .github/workflows/ci.yml, riwayat di P4-1_Riwayat_CI_GitHub_Actions.csv
+Repositori: https://github.com/glayOne23/ums-hackaton-arb02

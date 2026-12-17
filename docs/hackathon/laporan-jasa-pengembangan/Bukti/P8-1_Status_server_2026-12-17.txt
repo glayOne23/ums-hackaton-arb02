@@ -1,0 +1,8 @@
+Waktu cek: 17 Des 2026 20:39 WIB
+Kode di server: 2f34951 Merge pull request #37 from glayOne23/fitur/subscription-panduan
+app: Up 12 hours
+db: Up 7 days (healthy)
+queue: Up 8 minutes
+scheduler: Up 12 hours
+web: Up 12 hours
+https://crm-sigap.my.id/up -> HTTP 200
