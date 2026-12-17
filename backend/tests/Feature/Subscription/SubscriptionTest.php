@@ -317,3 +317,50 @@ it('keeps developer accounts out of the partner\'s user screen, and lets them si
     $this->artisan('sigap:pengembang', ['username' => 'dev-sigap', '--cabut' => true])->assertSuccessful();
     expect($dev->fresh()->is_developer)->toBeFalse();
 });
+
+it('refuses an account past the plan limit, and lets one in again after another is deactivated', function () {
+    contract('paket-starter', '2027-05');  // max. 3 field accounts, 5 office accounts
+    User::factory()->count(2)->create()->each->assignRole(Roles::SALES); // with $this->sales: 3 of 3
+    $input = ['name' => 'Sales Baru', 'username' => 'salesbaru', 'phone' => '081299990001', 'roles' => [Roles::SALES], 'password' => 'rahasia123'];
+
+    $this->actingAs($this->office)->getJson('/api/v1/subscription/accounts')
+        ->assertOk()
+        ->assertJsonPath('data.plan', 'Paket Starter (skema 1)')
+        ->assertJsonPath('data.areas.field.used', 3)
+        ->assertJsonPath('data.areas.field.limit', 3)
+        ->assertJsonPath('data.areas.office.used', 2);
+
+    $this->actingAs($this->office)->postJson('/api/v1/users', $input)
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('roles');
+    expect(User::query()->where('username', 'salesbaru')->exists())->toBeFalse();
+
+    // An office account still fits, and changing a field account's name never fails
+    $this->actingAs($this->office)->postJson('/api/v1/users', [...$input, 'username' => 'admin2', 'phone' => '081299990002', 'roles' => [Roles::OFFICE_ADMIN]])
+        ->assertCreated();
+    $this->actingAs($this->office)->patchJson("/api/v1/users/{$this->sales->id}", ['name' => 'Sales Lama'])->assertOk();
+
+    $this->actingAs($this->office)->patchJson("/api/v1/users/{$this->sales->id}", ['is_active' => false])->assertOk();
+    $this->actingAs($this->office)->postJson('/api/v1/users', $input)->assertCreated();
+
+    // Reactivating the old one would make 4 of 3
+    $this->actingAs($this->office)->patchJson("/api/v1/users/{$this->sales->id}", ['is_active' => true])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('is_active');
+});
+
+it('tells the price of one more account on a per-account plan, and has no limit without a contract', function () {
+    $this->actingAs($this->office)->getJson('/api/v1/subscription/accounts')
+        ->assertJsonPath('data.plan', null)
+        ->assertJsonPath('data.areas.field.limit', null);
+    $this->actingAs($this->sales)->getJson('/api/v1/subscription/accounts')->assertForbidden();
+
+    contract('per-pengguna', '2027-05');
+    $this->actingAs($this->office)->getJson('/api/v1/subscription/accounts')
+        ->assertJsonPath('data.areas.field.price', 200000)
+        ->assertJsonPath('data.areas.field.included', 0)
+        ->assertJsonPath('data.areas.office.price', 50000)
+        ->assertJsonPath('data.areas.office.included', 3);
+    $this->actingAs($this->manager)->getJson('/api/v1/subscription')
+        ->assertJsonPath('data.accounts.areas.field.price', 200000);
+});

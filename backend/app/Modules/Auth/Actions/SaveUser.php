@@ -6,6 +6,7 @@ use App\Core\Support\PhoneNumber;
 use App\Models\User;
 use App\Modules\Auth\AccessGuard;
 use App\Modules\Auth\Models\Role;
+use App\Modules\Subscription\AccountLimits;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -13,10 +14,14 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Kelola pengguna: add a user or change their data, roles, and active state.
- * A deactivated user is signed out on every device at once.
+ * A deactivated user is signed out on every device at once. Adding or
+ * reactivating an account past the subscription plan's limit is refused
+ * (AccountLimits, doc 13 §5.5).
  */
 final class SaveUser
 {
+    public function __construct(private readonly AccountLimits $limits) {}
+
     private const FIELDS = ['name' => 'Nama', 'username' => 'Username', 'phone' => 'Nomor HP', 'email' => 'Email'];
 
     /**
@@ -60,6 +65,7 @@ final class SaveUser
 
         return DB::transaction(function () use ($user, $data, $actor, $isNew) {
             $user ??= new User;
+            $areaBefore = $isNew ? null : AccountLimits::areaOf($user);
             $before = $isNew ? [] : [
                 ...$user->only(array_keys(self::FIELDS)),
                 'roles' => $this->roleNames($user),
@@ -93,6 +99,7 @@ final class SaveUser
             }
 
             AccessGuard::ensureAdminRemains($isNew ? 'roles' : (isset($data['roles']) ? 'roles' : 'is_active'));
+            $this->limits->ensureRoom($user, $areaBefore, ! $isNew && ! isset($data['roles']) ? 'is_active' : 'roles');
 
             return $user;
         });

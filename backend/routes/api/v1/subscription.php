@@ -13,3 +13,7 @@ Route::middleware(['auth:sanctum', 'can:subscription.view'])->prefix('subscripti
         Route::post('months/{month}/close', [SubscriptionController::class, 'close'])->where('month', '\d{4}-\d{2}');
     });
 });
+
+/* Account limits and cost of one more account, for the Pengguna screen (whoever manages users). */
+Route::middleware(['auth:sanctum', 'can:user.manage'])
+    ->get('subscription/accounts', [SubscriptionController::class, 'accounts']);

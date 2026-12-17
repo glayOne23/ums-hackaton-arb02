@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { SubscriptionInfo } from '@/features/subscription/api'
+import { accountVerdict, usageLevel, usageText } from '@/features/subscription/accounts'
+import type { AccountSummary, SubscriptionInfo } from '@/features/subscription/api'
 import {
   basisPointsToPercent,
   componentText,
@@ -69,5 +70,44 @@ describe('subscription wording', () => {
     } as const
     expect(clean(componentText(component, metrics))).toBe('Sales aktif: Rp 200.000 per akun')
     expect(clean(componentText(component, metrics, { amount: 150000 }))).toBe('Sales aktif: Rp 150.000 per akun')
+  })
+})
+
+describe('account limits on the Pengguna screen', () => {
+  const summary = (fieldUsed: number, fieldLimit: number | null, price = 0, included = 0): AccountSummary => ({
+    plan: 'Paket Uji',
+    trial: false,
+    areas: {
+      field: { label: 'akun lapangan (sales)', used: fieldUsed, limit: fieldLimit, price, included },
+      office: { label: 'akun kantor', used: 2, limit: 5, price: 0, included: 0 },
+    },
+    total: { used: fieldUsed + 2, limit: null },
+  })
+
+  it('blocks one more account when the area is full, but never a change that adds none', () => {
+    expect(accountVerdict(summary(3, 3), null, 'field').kind).toBe('blocked')
+    expect(accountVerdict(summary(3, 3), 'field', 'field').kind).toBe('none')
+    expect(accountVerdict(summary(3, 3), 'field', null).kind).toBe('none')
+    expect(accountVerdict(summary(2, 3), null, 'field').kind).toBe('none')
+  })
+
+  it('tells the cost on a per-account plan once the included accounts are used', () => {
+    const verdict = accountVerdict(summary(2, null, 200000), null, 'field')
+    expect(verdict.kind).toBe('cost')
+    expect(verdict.kind === 'cost' && verdict.message.replace(/\s/g, ' ')).toContain('Rp 200.000 per bulan')
+    expect(accountVerdict(summary(1, null, 200000, 3), null, 'field').kind).toBe('none')
+  })
+
+  it('says nothing without a contract', () => {
+    expect(accountVerdict({ ...summary(9, 3), plan: null }, null, 'field').kind).toBe('none')
+  })
+
+  it('warns from 80% of a limit, and marks only going past it as over', () => {
+    expect(usageLevel(3, 5)).toBe('ok')
+    expect(usageLevel(4, 5)).toBe('near')
+    expect(usageLevel(5, 5)).toBe('full')
+    expect(usageLevel(6, 5)).toBe('over')
+    expect(usageLevel(9, null)).toBe('ok')
+    expect(usageText(3, 5)).toBe('3 dari 5')
   })
 })

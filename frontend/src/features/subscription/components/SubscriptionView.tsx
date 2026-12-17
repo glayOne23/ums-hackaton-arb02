@@ -81,7 +81,7 @@ function BillTable({ usage, info, caption }: { usage: MonthUsage; info: Subscrip
   return (
     <div className="flex flex-col gap-2">
       <p className="text-muted-foreground">
-        Paket <strong className="text-foreground">{usage.plan?.name}</strong>
+        Paket langganan: <strong className="text-foreground">{usage.plan?.name}</strong>
         {usage.trial && ' · masa uji coba gratis'}
       </p>
       <table className="w-full text-left tabular-nums">
