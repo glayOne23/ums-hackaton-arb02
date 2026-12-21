@@ -210,7 +210,7 @@ export const SCHEDULE_GROUPS: { key: ScheduleGroup; label: string }[] = [
   { key: 'today', label: 'Hari ini' },
   { key: 'tomorrow', label: 'Besok' },
   { key: 'week', label: '7 hari ke depan' },
-  { key: 'later', label: 'Nanti' },
+  { key: 'later', label: 'Lebih dari 7 hari lagi' },
 ]
 
 export function scheduleGroup(inDays: number): ScheduleGroup {
