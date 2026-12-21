@@ -14,8 +14,9 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Money an outlet hands over (KS-08, TG-02), spread over its open invoices,
- * oldest first: "Dibayar semua" at a visit settles earlier unpaid visits too
- * (doc 05 M3). Returns the cents that were left over (more money than owed),
+ * the one falling due first first (then the oldest nota): money handed over
+ * goes to what is already due before what is not, and "Dibayar semua" at a
+ * visit settles earlier unpaid visits too (doc 05 M3). Returns the cents that were left over (more money than owed),
  * which the caller reports instead of losing.
  */
 final class ApplyOutletPayment
@@ -38,6 +39,7 @@ final class ApplyOutletPayment
             $invoices = Invoice::query()
                 ->where('outlet_id', $outletId)
                 ->whereIn('status', InvoiceStatus::open())
+                ->orderBy('due_date')
                 ->orderBy('invoice_date')
                 ->orderBy('created_at')
                 ->orderBy('number')

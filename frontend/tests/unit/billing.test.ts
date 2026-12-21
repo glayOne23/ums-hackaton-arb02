@@ -44,6 +44,14 @@ describe('collection list (TG-01)', () => {
     expect(groups[1].oldestDays).toBe(12)
   })
 
+  it('adds up per outlet what is already due', () => {
+    const later = { ...invoice('TG-9', sari, 50000, 1), due_date: '2026-12-30' }
+    const [group] = groupByOutlet([invoice('TG-8', sari, 450000, 30), later], '2026-11-28')
+    expect(group.owed).toBe(500000)
+    expect(group.due).toBe(450000)
+    expect(collectionText([group], 'Daftar')).toContain('jatuh tempo Rp')
+  })
+
   it('writes a WhatsApp text with totals and every invoice', () => {
     const text = collectionText(groups, 'Daftar tagihan')
     expect(text).toContain('2 outlet')

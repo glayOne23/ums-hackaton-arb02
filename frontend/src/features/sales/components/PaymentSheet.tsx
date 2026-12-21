@@ -22,6 +22,8 @@ interface Props {
   /** This visit's bill after discount */
   total: number
   previousUnpaid: number
+  /** Owed on notas already due today or earlier, this visit's bill included when due today */
+  due?: number
   /** The billing suggestion line, e.g. "Laku 3 pcs (lebih dari 2): sebaiknya ditagih sekarang" */
   hint: { text: string; collectNow: boolean } | null
   photoRequired: boolean
@@ -36,20 +38,23 @@ interface Props {
 
 /**
  * M3 — Bayar & simpan (KS-08, KS-10). One tap saves: "Dibayar semua",
- * "Sebagian…", or "Belum bayar". The amount settles earlier unpaid notas
- * first (oldest first), as the server does.
+ * "Bayar yang jatuh tempo", "Sebagian…", or "Belum bayar". The amount
+ * settles the notas falling due first, then the oldest, as the server does.
  */
 export function PaymentSheet({
   open,
   onOpenChange,
   total,
   previousUnpaid,
+  due = 0,
   hint,
   photoRequired,
   onSave,
   collecting,
 }: Props) {
   const owed = sumMoney([total, previousUnpaid])
+  // Only worth a button when it differs from paying everything
+  const dueNow = due > 0 && due < owed ? due : 0
   const [method, setMethod] = useState<PaymentMethodValue>('cash')
   const [partial, setPartial] = useState(false)
   const [amount, setAmount] = useState('')
@@ -108,6 +113,12 @@ export function PaymentSheet({
             <dt className="font-semibold">Total</dt>
             <dd className="text-xl font-bold tabular-nums">{formatCurrency(owed)}</dd>
           </div>
+          {dueNow > 0 && (
+            <div className="flex justify-between gap-3 text-danger-text">
+              <dt>Sudah jatuh tempo</dt>
+              <dd className="font-semibold tabular-nums">{formatCurrency(dueNow)}</dd>
+            </div>
+          )}
         </dl>
 
         {hint && (
@@ -214,6 +225,11 @@ export function PaymentSheet({
               {saving && <LoaderCircle className="size-5 animate-spin" aria-hidden />}
               Dibayar semua
             </Button>
+            {dueNow > 0 && (
+              <Button variant="outline" size="lg" disabled={blocked} onClick={() => void save(dueNow)}>
+                Bayar yang jatuh tempo ({formatCurrency(dueNow)})
+              </Button>
+            )}
             {collecting === 'collect' ? (
               <Button variant="outline" size="lg" disabled={blocked} onClick={() => setPartial(true)}>
                 Sebagian…
