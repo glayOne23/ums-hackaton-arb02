@@ -91,7 +91,8 @@ function VisitForm({ pkg, outlet }: { pkg: WorkPackage; outlet: PackageOutlet })
           withdrawn_qty: result.withdrawn,
           refill_qty: result.refill,
           ...(counted ? { remaining_by_expiry: shelfRows(line.shelfExpiry ?? [], input.byExpiry) } : {}),
-          ...(input.refillMonth && result.refill > 0 ? { refill_expiry_month: input.refillMonth } : {}),
+          // The ED shown on screen (chosen or suggested) is the one recorded on the shelf
+          ...(result.refillMonth && result.refill > 0 ? { refill_expiry_month: result.refillMonth } : {}),
         }
       }),
       lines: kept.map(({ line, result }): ReceiptLine => toReceiptLine(line, result)),
@@ -189,7 +190,7 @@ function VisitForm({ pkg, outlet }: { pkg: WorkPackage; outlet: PackageOutlet })
               {others.map((line, i) => (
                 <li key={line.productId} className="flex flex-col gap-2 p-3">
                   <p className="text-lg font-semibold">{line.name}</p>
-                  <StepperRow label="Isi" hint={`bawa ${line.carried}`}>
+                  <StepperRow label="Isi" hint={refillHint(line.carried, otherResults[i])}>
                     <NumberStepper
                       id={`refill-${line.productId}`}
                       label={`Isi ${line.name}`}
@@ -199,6 +200,11 @@ function VisitForm({ pkg, outlet }: { pkg: WorkPackage; outlet: PackageOutlet })
                       onChange={(n) => update(line.productId, { refill: n })}
                     />
                   </StepperRow>
+                  <RefillMonthSelect
+                    line={line}
+                    result={otherResults[i]}
+                    onChange={(month) => update(line.productId, { refillMonth: month })}
+                  />
                   {otherResults[i].refillTooHigh && <LineError>Stok bawaan hanya {line.carried}.</LineError>}
                 </li>
               ))}
@@ -244,7 +250,6 @@ function ShelfLine({
 }) {
   const showWithdraw = line.nearExpiryQty > 0 || result.suggestedWithdrawal > 0 || result.withdrawn > 0
   const showRefill = result.sold > 0 || result.withdrawn > 0 || result.refill > 0 || input.refill !== undefined
-  const carriedMonths = (line.carriedExpiry ?? []).filter((m) => m.qty > 0)
 
   return (
     <li className="flex flex-col gap-2 p-3">
@@ -306,10 +311,7 @@ function ShelfLine({
       )}
 
       {showRefill && (
-        <StepperRow
-          label="Isi"
-          hint={`bawa ${line.carried}${result.withdrawnReusable > 0 ? ` · tarik ${result.withdrawnReusable}` : ''}${result.refillMonth && result.refill > 0 ? ` · dari ${expiryLabel(result.refillMonth)}` : ''}`}
-        >
+        <StepperRow label="Isi" hint={refillHint(line.carried, result)}>
           <NumberStepper
             id={`refill-${line.productId}`}
             label={`Isi ${line.name}`}
@@ -321,23 +323,8 @@ function ShelfLine({
           />
         </StepperRow>
       )}
-      {/* Doc 11: when the bag holds more than one ED, the sales says which one went on the shelf */}
-      {showRefill && result.refill > 0 && carriedMonths.length > 1 && (
-        <label className="flex flex-col gap-1">
-          <span className="text-sm text-muted-foreground">Isi diambil dari</span>
-          <NativeSelect
-            aria-label={`ED isi ulang ${line.name}`}
-            value={result.refillMonth ?? ''}
-            onChange={(e) => onChange({ refillMonth: e.target.value })}
-          >
-            {carriedMonths.map((m) => (
-              <option key={m.month} value={m.month}>
-                {expiryLabel(m.month)} (bawa {m.qty})
-                {line.cutoffMonth && isNear(m.month, line.cutoffMonth) ? ' · dekat ED' : ''}
-              </option>
-            ))}
-          </NativeSelect>
-        </label>
+      {showRefill && (
+        <RefillMonthSelect line={line} result={result} onChange={(month) => onChange({ refillMonth: month })} />
       )}
       {result.refillTooHigh && (
         <LineError>
@@ -412,6 +399,45 @@ function ExpiryCount({
         </div>
       )}
     </div>
+  )
+}
+
+/** "bawa 8 · tarik 1 · dari ED 05/2027": what the refill comes from, ED included once something is put on the shelf. */
+function refillHint(carried: number, result: LineResult) {
+  const pulled = result.withdrawnReusable > 0 ? ` · tarik ${result.withdrawnReusable}` : ''
+  const month = result.refillMonth && result.refill > 0 ? ` · dari ${expiryLabel(result.refillMonth)}` : ''
+  return `bawa ${carried}${pulled}${month}`
+}
+
+/** Doc 11: when the bag holds more than one ED, the sales says which one went on the shelf. */
+function RefillMonthSelect({
+  line,
+  result,
+  onChange,
+}: {
+  line: VisitLine
+  result: LineResult
+  onChange: (month: string) => void
+}) {
+  const carriedMonths = (line.carriedExpiry ?? []).filter((m) => m.qty > 0)
+  if (result.refill <= 0 || carriedMonths.length <= 1) return null
+
+  return (
+    <label className="flex flex-col gap-1">
+      <span className="text-sm text-muted-foreground">Isi diambil dari</span>
+      <NativeSelect
+        aria-label={`ED isi ulang ${line.name}`}
+        value={result.refillMonth ?? ''}
+        onChange={(e) => onChange(e.target.value)}
+      >
+        {carriedMonths.map((m) => (
+          <option key={m.month} value={m.month}>
+            {expiryLabel(m.month)} (bawa {m.qty})
+            {line.cutoffMonth && isNear(m.month, line.cutoffMonth) ? ' · dekat ED' : ''}
+          </option>
+        ))}
+      </NativeSelect>
+    </label>
   )
 }
 
