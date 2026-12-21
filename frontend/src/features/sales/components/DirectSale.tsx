@@ -13,6 +13,7 @@ import { buildReceipt } from '../receipt'
 import type { PackageOutlet, WorkPackage } from '../types'
 import { NotAssigned, VisitHeader } from './ConsignmentVisit'
 import { OpenInvoices } from './OpenInvoices'
+import { dueAtVisit } from '../invoices'
 import { type Payment, PaymentSheet } from './PaymentSheet'
 
 /** M5 — Beli langsung / tempo (KS-07): the outlet buys from what the sales carries. */
@@ -167,6 +168,7 @@ function SaleForm({ pkg, outlet }: { pkg: WorkPackage; outlet: PackageOutlet }) 
         onOpenChange={setSheetOpen}
         total={collectOnly ? 0 : total}
         previousUnpaid={outlet.unpaid}
+        due={dueAtVisit(outlet, pkg.settings, collectOnly ? 0 : total)}
         collecting={collectOnly ? 'collect' : undefined}
         hint={
           collectOnly

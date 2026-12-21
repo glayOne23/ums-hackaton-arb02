@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Auth\Roles;
 use App\Modules\Billing\Models\Invoice;
 use App\Modules\Billing\Models\Payment;
+use App\Modules\Billing\Queries\OutletBalances;
 use App\Modules\Outlet\Models\Assignment;
 use App\Modules\Outlet\Models\Outlet;
 use App\Modules\Product\Models\Product;
@@ -53,6 +54,25 @@ it('lists unpaid invoices oldest first with the total owed (TG-01)', function ()
         ->assertJsonPath('summary.open_count', 2);
 
     $this->actingAs($this->sales)->getJson('/api/v1/billing/invoices')->assertForbidden();
+});
+
+it('settles what is already due before an older nota that is not due yet', function () {
+    $older = visitWith(2); // 2 × 50.000 less the outlet discount
+    $newer = visitWith(1);
+    // The older nota was given a longer term; the newer one is already past due
+    $older->forceFill(['due_date' => now()->addDays(30)->toDateString()])->save();
+    $newer->forceFill(['due_date' => now()->subDay()->toDateString()])->save();
+
+    // Nothing sold, only the old bill paid
+    $shelf = productQty(salesLocations()->forOutlet($this->outlet), $this->madu);
+    sendVisit($this->sales, $this->outlet, [['product_id' => $this->madu->id, 'remaining_qty' => $shelf]], [
+        'payment' => ['amount' => (int) round((float) $newer->amount), 'method' => 'cash'],
+    ])->assertCreated();
+
+    expect($newer->fresh()->status->value)->toBe('paid')
+        ->and($older->fresh()->paid_amount)->toBe('0.00')
+        ->and(app(OutletBalances::class)->openInvoices($this->outlet->id))
+        ->toHaveCount(1);
 });
 
 it('records a payment from the collection list and caps it at what is owed (TG-02)', function () {

@@ -24,6 +24,7 @@ import { buildReceipt } from '../receipt'
 import type { PackageOutlet, WorkPackage } from '../types'
 import { DirectionsLink } from './DirectionsLink'
 import { OpenInvoices } from './OpenInvoices'
+import { dueAtVisit } from '../invoices'
 import { type Payment, PaymentSheet } from './PaymentSheet'
 
 /**
@@ -228,6 +229,7 @@ function VisitForm({ pkg, outlet }: { pkg: WorkPackage; outlet: PackageOutlet })
         onOpenChange={setSheetOpen}
         total={quick ? 0 : total}
         previousUnpaid={outlet.unpaid}
+        due={dueAtVisit(outlet, pkg.settings, quick ? 0 : total)}
         hint={!quick && sold > 0 ? hint : null}
         photoRequired={pkg.settings.form_photo_required}
         collecting={quick && outlet.unpaid > 0 ? 'visit' : undefined}

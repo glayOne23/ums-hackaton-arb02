@@ -141,7 +141,14 @@ export function InvoiceList() {
                       {[group.outlet.district, group.outlet.region].filter(Boolean).join(', ')}
                     </p>
                   </div>
-                  <p className="text-xl font-semibold tabular-nums">{formatCurrency(group.owed)}</p>
+                  <div className="text-right">
+                    <p className="text-xl font-semibold tabular-nums">{formatCurrency(group.owed)}</p>
+                    {group.due > 0 && group.due < group.owed && (
+                      <p className="text-sm font-semibold text-danger-text tabular-nums">
+                        Jatuh tempo {formatCurrency(group.due)}
+                      </p>
+                    )}
+                  </div>
                 </div>
                 <ul className="flex flex-col divide-y divide-border border-t border-border">
                   {group.invoices.map((invoice) => (

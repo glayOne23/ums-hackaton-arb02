@@ -37,7 +37,7 @@ final class OutletBalances
     }
 
     /**
-     * Open invoices of one outlet, oldest first.
+     * Open invoices of one outlet, in the order money settles them: due first, then oldest.
      *
      * @return list<array{number: string, invoice_date: string, owed: float}>
      */
@@ -46,6 +46,7 @@ final class OutletBalances
         return Invoice::query()
             ->where('outlet_id', $outletId)
             ->whereIn('status', InvoiceStatus::open())
+            ->orderBy('due_date')
             ->orderBy('invoice_date')
             ->orderBy('number')
             ->get()
@@ -59,7 +60,8 @@ final class OutletBalances
     }
 
     /**
-     * Open invoices of many outlets, oldest first, for the sales' work package:
+     * Open invoices of many outlets, in the order money settles them (due
+     * first, then oldest; ApplyOutletPayment), for the sales' work package:
      * the visit screen shows what is still owed even with nothing sold.
      *
      * @param  list<string>  $outletIds
@@ -76,6 +78,7 @@ final class OutletBalances
             ->whereIn('outlet_id', $outletIds)
             ->whereIn('status', InvoiceStatus::open())
             ->whereColumn('amount', '>', 'paid_amount')
+            ->orderBy('due_date')
             ->orderBy('invoice_date')
             ->orderBy('number')
             ->get()

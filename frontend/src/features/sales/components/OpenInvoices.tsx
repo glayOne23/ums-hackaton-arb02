@@ -2,16 +2,19 @@ import { CircleAlert, Clock, Wallet } from 'lucide-react'
 import { StatusChip } from '@/components/common/StatusChip'
 import { Button } from '@/components/ui/button'
 import { formatCurrency, formatDate } from '@/lib/format'
+import { dueTotal } from '../invoices'
 import type { PackageOutlet } from '../types'
 
 /**
  * What the outlet still owes, shown first on the visit screen: the sales
- * collects it on any visit, also when nothing was sold. The money paid
- * settles the oldest nota first, as the server does.
+ * collects it on any visit, also when nothing was sold, and sees how much of
+ * it is already due. The money paid settles the nota falling due first, then
+ * the oldest, as the server does.
  */
 export function OpenInvoices({ outlet, onCollect }: { outlet: PackageOutlet; onCollect: () => void }) {
   if (outlet.unpaid <= 0) return null
   const invoices = outlet.invoices ?? []
+  const due = dueTotal(invoices)
 
   return (
     <section
@@ -25,6 +28,12 @@ export function OpenInvoices({ outlet, onCollect }: { outlet: PackageOutlet; onC
         </h2>
         <p className="text-xl font-bold tabular-nums">{formatCurrency(outlet.unpaid)}</p>
       </div>
+      {due > 0 && due < outlet.unpaid && (
+        <p className="-mt-2 flex justify-between gap-3 font-semibold text-danger-text">
+          <span>Sudah jatuh tempo</span>
+          <span className="tabular-nums">{formatCurrency(due)}</span>
+        </p>
+      )}
 
       {invoices.length > 0 && (
         <ul className="flex flex-col divide-y divide-warning-text/20 rounded-md bg-card text-foreground">
@@ -60,7 +69,7 @@ export function OpenInvoices({ outlet, onCollect }: { outlet: PackageOutlet; onC
         <Wallet aria-hidden />
         Catat pembayaran tagihan
       </Button>
-      <p className="text-sm">Uang yang dibayar melunasi nota paling lama lebih dulu.</p>
+      <p className="text-sm">Uang yang dibayar melunasi nota yang jatuh tempo lebih dulu.</p>
     </section>
   )
 }
