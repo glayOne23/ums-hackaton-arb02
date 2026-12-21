@@ -187,6 +187,50 @@ export function isDue(outlet: PackageOutlet, now: Date = new Date()): boolean {
   return days === null || days >= outlet.visit_cycle_days
 }
 
+/**
+ * The next visit by the outlet's cycle: the day (local midnight) and how many
+ * days from today (negative = late). Never visited = due today; visited today
+ * = a full cycle from today, even before the work package catches up.
+ */
+export function nextVisit(
+  outlet: Pick<PackageOutlet, 'last_visit_at' | 'visit_cycle_days'>,
+  visitedToday = false,
+  now: Date = new Date(),
+): { date: Date; inDays: number } {
+  const since = visitedToday ? 0 : daysSince(outlet.last_visit_at, now)
+  const inDays = since === null ? 0 : outlet.visit_cycle_days - since
+  return { date: new Date(now.getFullYear(), now.getMonth(), now.getDate() + inDays), inDays }
+}
+
+/** Where an outlet falls on the visit schedule. */
+export type ScheduleGroup = 'late' | 'today' | 'tomorrow' | 'week' | 'later'
+
+export const SCHEDULE_GROUPS: { key: ScheduleGroup; label: string }[] = [
+  { key: 'late', label: 'Terlambat' },
+  { key: 'today', label: 'Hari ini' },
+  { key: 'tomorrow', label: 'Besok' },
+  { key: 'week', label: '7 hari ke depan' },
+  { key: 'later', label: 'Nanti' },
+]
+
+export function scheduleGroup(inDays: number): ScheduleGroup {
+  if (inDays < 0) return 'late'
+  if (inDays === 0) return 'today'
+  if (inDays === 1) return 'tomorrow'
+  return inDays <= 7 ? 'week' : 'later'
+}
+
+/** The visit schedule: outlets by group, each group soonest (most late) first. */
+export function visitSchedule(outlets: PackageOutlet[], visitedToday: Set<string>, now: Date = new Date()) {
+  const rows = outlets
+    .map((outlet) => ({ outlet, ...nextVisit(outlet, visitedToday.has(outlet.id), now) }))
+    .sort((a, b) => a.inDays - b.inDays || a.outlet.name.localeCompare(b.outlet.name, 'id'))
+  return SCHEDULE_GROUPS.map((group) => ({
+    ...group,
+    rows: rows.filter((row) => scheduleGroup(row.inDays) === group.key),
+  })).filter((group) => group.rows.length > 0)
+}
+
 /** Why an outlet is on today's task list. */
 export type TaskReason = 'visit' | 'bill' | 'expiry'
 

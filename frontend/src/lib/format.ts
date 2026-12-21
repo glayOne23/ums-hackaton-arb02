@@ -51,6 +51,11 @@ export function formatDate(date: Date): string {
   return format(date, isThisYear(date) ? 'd MMM' : 'd MMM yyyy', { locale: id })
 }
 
+/** Sen, 28 Des · Sen, 4 Jan 2027 (year only when not this year) */
+export function formatDayDate(date: Date): string {
+  return format(date, isThisYear(date) ? 'EEE, d MMM' : 'EEE, d MMM yyyy', { locale: id })
+}
+
 /** 16/11/2026 — for table columns */
 export function formatTableDate(date: Date): string {
   return format(date, 'dd/MM/yyyy')

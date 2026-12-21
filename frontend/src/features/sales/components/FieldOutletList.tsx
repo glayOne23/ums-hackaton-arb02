@@ -19,18 +19,18 @@ import { ErrorState } from '@/components/common/ErrorState'
 import { StatusChip } from '@/components/common/StatusChip'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { formatCurrencyCompact } from '@/lib/format'
+import { formatCurrencyCompact, formatDayDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { whatsappLink } from '@/lib/whatsapp'
 import { usePermission } from '@/stores/session'
 import { useWorkPackage } from '../api'
-import { daysSince, todayTasks, type TaskReason } from '../calc'
+import { daysSince, nextVisit, todayTasks, visitSchedule, type TaskReason } from '../calc'
 import type { PackageOutlet } from '../types'
 import { InstallBanner } from '@/components/layout/InstallApp'
 import { DirectionsLink } from './DirectionsLink'
 import { PendingNotice } from './PendingNotice'
 
-type Filter = 'todo' | 'all' | 'unpaid'
+type Filter = 'todo' | 'schedule' | 'all' | 'unpaid'
 type View = 'list' | 'map'
 
 // Leaflet loads only when the map is opened, so the list stays light on the phone
@@ -39,7 +39,9 @@ const FieldOutletMap = lazy(() => import('./FieldOutletMap'))
 /**
  * M1 — the sales' first screen (KS-01). Opens on "Tugas hari ini": the
  * outlets to go to today, each with why (visit cycle passed, a nota due,
- * goods near ED), not yet visited today. "Outlet saya" lists every assigned outlet, longest
+ * goods near ED), not yet visited today. "Jadwal" groups every outlet by its next
+ * visit (last visit + visit cycle): late, today, tomorrow, the next 7 days, later.
+ * "Outlet saya" lists every assigned outlet, longest
  * since the last visit first; "Peta" shows them on a map. A search looks through every outlet. One tap
  * opens the visit (consignment) or the sale (cash / credit). Works offline
  * from the work package.
@@ -99,6 +101,9 @@ export function FieldOutletList() {
         <FilterChip active={filter === 'todo'} onClick={() => setFilter('todo')}>
           Tugas hari ini {todo.length}
         </FilterChip>
+        <FilterChip active={filter === 'schedule'} onClick={() => setFilter('schedule')}>
+          Jadwal
+        </FilterChip>
         <FilterChip active={filter === 'all'} onClick={() => setFilter('all')}>
           Outlet saya {outlets.length}
         </FilterChip>
@@ -151,6 +156,28 @@ export function FieldOutletList() {
         <Suspense fallback={<div className="h-[60dvh] animate-pulse rounded-lg bg-muted motion-reduce:animate-none" />}>
           <FieldOutletMap outlets={shown} reasons={reasons} visited={visitedToday} />
         </Suspense>
+      ) : filter === 'schedule' && query === '' ? (
+        <div className="flex flex-col gap-5">
+          {visitSchedule(shown, visitedToday).map((group) => (
+            <section key={group.key} className="flex flex-col gap-3" aria-label={group.label}>
+              <h2
+                className={cn('text-lg font-semibold', group.key === 'late' ? 'text-warning-text' : 'text-foreground')}
+              >
+                {group.label} <span className="font-normal text-muted-foreground">· {group.rows.length} outlet</span>
+              </h2>
+              <ul className="flex flex-col gap-3">
+                {group.rows.map(({ outlet }) => (
+                  <OutletRow
+                    key={outlet.id}
+                    outlet={outlet}
+                    done={visitedToday.has(outlet.id)}
+                    reasons={reasons.get(outlet.id) ?? []}
+                  />
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       ) : (
         <ul className="flex flex-col gap-3">
           {shown.map((outlet) => (
@@ -182,6 +209,7 @@ function OutletRow({ outlet, done, reasons }: { outlet: PackageOutlet; done: boo
   const nearExpiry = outlet.stock.filter((s) => s.near_expiry_qty > 0).length
   const consignment = outlet.sale_mode.value === 'consignment'
   const veryLong = days === null || days >= outlet.visit_cycle_days * 2
+  const next = nextVisit(outlet, done)
   // Left accent = the most urgent sign on the card (UI guide §2.3), read before the text
   const accent: Accent =
     nearExpiry > 0 ? 'danger' : done ? 'success' : outlet.unpaid > 0 || veryLong ? 'warning' : 'none'
@@ -224,6 +252,7 @@ function OutletRow({ outlet, done, reasons }: { outlet: PackageOutlet; done: boo
               </span>
             )}
           </span>
+          {(done || days !== null) && <NextVisit date={next.date} inDays={next.inDays} />}
           {(done || reasons.length > 0 || outlet.unpaid > 0 || nearExpiry > 0) && (
             <span className="flex flex-wrap gap-2 pt-1">
               {done && (
@@ -267,6 +296,29 @@ function OutletRow({ outlet, done, reasons }: { outlet: PackageOutlet; done: boo
         )}
       </span>
     </li>
+  )
+}
+
+/** The next visit by the cycle: "Kunjungan berikutnya: Sen, 28 Des", or how late it is. */
+function NextVisit({ date, inDays }: { date: Date; inDays: number }) {
+  if (inDays < 0) {
+    return (
+      <span className="font-medium text-warning-text">
+        Jadwal {formatDayDate(date)} · terlambat {-inDays} hari
+      </span>
+    )
+  }
+  return (
+    <span className="text-muted-foreground">
+      {inDays === 0 ? (
+        <span className="font-medium text-foreground">Jadwal kunjungan: hari ini</span>
+      ) : (
+        <>
+          Kunjungan berikutnya: <span className="font-medium text-foreground">{formatDayDate(date)}</span>
+          {inDays === 1 && ' (besok)'}
+        </>
+      )}
+    </span>
   )
 }
 

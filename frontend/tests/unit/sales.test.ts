@@ -4,6 +4,9 @@ import {
   computeLine,
   daysSince,
   isDue,
+  nextVisit,
+  scheduleGroup,
+  visitSchedule,
   sumMoney,
   taskReasons,
   todayTasks,
@@ -119,6 +122,45 @@ describe('visit dates (KS-01)', () => {
     const outlet = { last_visit_at: null, visit_cycle_days: 30 } as PackageOutlet
     expect(isDue(outlet, now)).toBe(true)
     expect(isDue({ ...outlet, last_visit_at: new Date(2026, 10, 1).toISOString() }, now)).toBe(false)
+  })
+})
+
+describe('visit schedule', () => {
+  const now = new Date(2026, 11, 21, 9)
+  const visited = (y: number, m: number, d: number) => new Date(y, m, d, 10).toISOString()
+
+  it('puts the next visit one cycle after the last', () => {
+    const next = nextVisit({ last_visit_at: visited(2026, 11, 10), visit_cycle_days: 14 }, false, now)
+    expect(next.inDays).toBe(3)
+    expect(next.date).toEqual(new Date(2026, 11, 24))
+  })
+
+  it('counts late days, never visited as today, and visited today as a full cycle', () => {
+    expect(nextVisit({ last_visit_at: visited(2026, 10, 1), visit_cycle_days: 30 }, false, now).inDays).toBe(-20)
+    expect(nextVisit({ last_visit_at: null, visit_cycle_days: 30 }, false, now).inDays).toBe(0)
+    expect(nextVisit({ last_visit_at: visited(2026, 10, 1), visit_cycle_days: 30 }, true, now).inDays).toBe(30)
+  })
+
+  it('groups late, today, tomorrow, the week, and later', () => {
+    expect([-1, 0, 1, 2, 7, 8].map(scheduleGroup)).toEqual(['late', 'today', 'tomorrow', 'week', 'week', 'later'])
+    const outlet = (id: string, last: string | null, cycle = 7) =>
+      ({ id, name: id, last_visit_at: last, visit_cycle_days: cycle }) as PackageOutlet
+    const groups = visitSchedule(
+      [
+        outlet('b', visited(2026, 11, 20)),
+        outlet('a', visited(2026, 11, 1)),
+        outlet('c', null),
+        outlet('d', visited(2026, 11, 14)),
+        outlet('e', visited(2026, 11, 21)),
+      ],
+      new Set(['e']),
+      now,
+    )
+    expect(groups.map((g) => [g.key, g.rows.map((r) => r.outlet.id)])).toEqual([
+      ['late', ['a']],
+      ['today', ['c', 'd']],
+      ['week', ['b', 'e']],
+    ])
   })
 })
 
