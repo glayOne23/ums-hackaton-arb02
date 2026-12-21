@@ -40,7 +40,7 @@ const FieldOutletMap = lazy(() => import('./FieldOutletMap'))
  * M1 — the sales' first screen (KS-01). Opens on "Tugas hari ini": the
  * outlets to go to today, each with why (visit cycle passed, a nota due,
  * goods near ED), not yet visited today. "Jadwal" groups every outlet by its next
- * visit (last visit + visit cycle): late, today, tomorrow, the next 7 days, later.
+ * visit (last visit + visit cycle): late, today, tomorrow, the next 7 days, more than 7 days away.
  * "Outlet saya" lists every assigned outlet, longest
  * since the last visit first; "Peta" shows them on a map. A search looks through every outlet. One tap
  * opens the visit (consignment) or the sale (cash / credit). Works offline
